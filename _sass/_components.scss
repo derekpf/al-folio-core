@@ -49,6 +49,14 @@ table > caption {
   margin-bottom: 1.5rem;
 }
 
+// Videos in figures fill their column like images do, whatever their own pixel size
+figure > video.img-fluid,
+figure > video.preview {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
 .row:has(+ .caption) figure {
   margin-bottom: 0.5rem;
 }

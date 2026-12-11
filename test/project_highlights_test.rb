@@ -25,6 +25,7 @@ class ProjectHighlightsTest < Minitest::Test
 
       FileUtils.cp(ROOT.join("_layouts", "about.liquid"), File.join(source, "_layouts", "about.liquid"))
       FileUtils.cp(ROOT.join("_includes", "project_highlights.liquid"), File.join(source, "_includes", "project_highlights.liquid"))
+      FileUtils.cp(ROOT.join("_includes", "video.liquid"), File.join(source, "_includes", "video.liquid"))
 
       File.write(File.join(source, "_config.yml"), <<~YAML)
         collections:
@@ -111,6 +112,23 @@ class ProjectHighlightsTest < Minitest::Test
       html
     )
     assert_equal 1, html.scan("data-card-link").length
+  end
+
+  def test_video_thumbnails_loop_silently
+    Dir.mktmpdir("al-folio-video-thumb-") do |source|
+      FileUtils.mkdir_p(File.join(source, "_includes"))
+      FileUtils.cp(ROOT.join("_includes", "project_highlights.liquid"), File.join(source, "_includes", "project_highlights.liquid"))
+      FileUtils.cp(ROOT.join("_includes", "video.liquid"), File.join(source, "_includes", "video.liquid"))
+      File.write(File.join(source, "_includes", "figure.liquid"), "<figure data-path=\"{{ include.path }}\"></figure>\n")
+      site = Jekyll::Site.new(Jekyll.configuration("source" => source, "destination" => File.join(source, "_site"), "quiet" => true, "baseurl" => "/al-folio"))
+      projects = [{ "title" => "Clip Project", "img" => "assets/img/clip.mp4", "url" => "/projects/clip/", "content" => "" }]
+      context = Liquid::Context.new({}, { "projects" => projects }, { site: site })
+      out = Liquid::Template.parse("{% include project_highlights.liquid projects=projects %}").render!(context)
+
+      assert_match(/<video\b[^>]*src="\/al-folio\/assets\/img\/clip\.mp4"/m, out)
+      %w[autoplay loop muted playsinline].each { |attr| assert_match(/<video\b[^>]*\b#{attr}\b/m, out) }
+      refute_includes out, 'data-path="assets/img/clip.mp4"'
+    end
   end
 
   def test_project_highlights_are_before_selected_publications

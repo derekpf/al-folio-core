@@ -128,7 +128,7 @@
 <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 
 <!--
-  Page reveal: keep the page hidden until the images and frames on the first screen, the fonts
+  Page reveal: keep the page hidden until the images, videos and frames on the first screen, the fonts
   and the about page's hand-cube drawing are ready, then fade everything in at once. Content
   further down keeps loading in the background. Gives up waiting after 2.5 s so a slow image
   never hides the page; without JavaScript the page shows immediately.
@@ -196,11 +196,12 @@
     var loaded = new Promise(function (resolve) {
       window.addEventListener("load", resolve, { once: true });
     });
-    // images and frames (such as the résumé PDF) that start out on the first screen
+    // images, videos and frames (such as the résumé PDF) that start out on the first screen
     var firstScreen = new Promise(function (resolve) {
       whenParsed(function () {
-        var pending = Array.prototype.filter.call(document.querySelectorAll("img, iframe"), function (el) {
+        var pending = Array.prototype.filter.call(document.querySelectorAll("img, video, iframe"), function (el) {
           if (el.tagName === "IMG" && el.complete) return false;
+          if (el.tagName === "VIDEO" && el.readyState >= 2) return false;
           var box = el.getBoundingClientRect();
           return box.top < window.innerHeight && box.bottom >= 0 && box.width > 0;
         });
@@ -210,7 +211,7 @@
           var settle = function () {
             if (--left === 0) resolve();
           };
-          el.addEventListener("load", settle, { once: true });
+          el.addEventListener(el.tagName === "VIDEO" ? "loadeddata" : "load", settle, { once: true });
           el.addEventListener("error", settle, { once: true });
         });
       });

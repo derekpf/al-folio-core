@@ -129,6 +129,16 @@ class BibVideoPreviewTest < Minitest::Test
     end
   end
 
+  def test_video_include_closes_its_elements_and_plays_autoplay_videos_inline
+    out = render_video("/assets/clip.mp4", "autoplay" => true, "loop" => true, "muted" => true, "caption" => "A caption")
+
+    # <video> and <iframe> are not void elements: left unclosed, the caption would end up inside them
+    assert_match(%r{<video\b[^>]*>\s*</video>}m, out)
+    assert_match(/<video\b[^>]*\bplaysinline\b/m, out)
+    assert_operator out.index("</video>"), :<, out.index("A caption")
+    refute_includes VIDEO, "/>"
+  end
+
   def test_video_include_still_falls_back_to_an_iframe_for_embeds
     out = render_video("https://www.youtube.com/embed/abc?rel=0")
 

@@ -10,7 +10,13 @@
           <div class="row">
             <div class="col col-sm-2 abbr">
               {% if project.img %}
-                {% include figure.liquid loading="eager" path=project.img sizes="200px" class="preview z-depth-1 rounded" zoomable=true avoid_scaling=true alt=project.img %}
+                {% comment %} a video thumbnail (.mp4, .webm) loops silently, like a GIF {% endcomment %}
+                {% assign thumb_extension = project.img | split: '.' | last | split: '?' | first | downcase %}
+                {% if thumb_extension == 'mp4' or thumb_extension == 'webm' %}
+                  {% include video.liquid path=project.img class="preview z-depth-1 rounded" autoplay=true loop=true muted=true title=project.title %}
+                {% else %}
+                  {% include figure.liquid loading="eager" path=project.img sizes="200px" class="preview z-depth-1 rounded" zoomable=true avoid_scaling=true alt=project.img %}
+                {% endif %}
               {% endif %}
             </div>
             {% comment %} a project with a page of its own (any body text) links its box to that page {% endcomment %}
