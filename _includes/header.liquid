@@ -20,12 +20,11 @@
         ></canvas>
         <p id="hand-cube-hint" class="hand-cube-hint" aria-hidden="true">click a face</p>
         {% if page.hero_skills %}
-          <!-- skill tags, under the section links; each is nudged a little off the flow so they scatter -->
+          <!-- skill tags, under the section links, in level rows; each is nudged a little sideways to vary the spacing -->
           <ul id="hero-skills" class="hero-skills" aria-label="Skills">
             {% for skill in page.hero_skills %}
               {% assign dx = forloop.index | times: 5 | modulo: 11 | minus: 5 %}
-              {% assign dy = forloop.index | times: 7 | modulo: 15 | minus: 7 %}
-              <li class="hero-skill" style="--dx: {{ dx }}; --dy: {{ dy }}">{{ skill }}</li>
+              <li class="hero-skill" style="--dx: {{ dx }}">{{ skill }}</li>
             {% endfor %}
           </ul>
         {% endif %}

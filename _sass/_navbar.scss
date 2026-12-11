@@ -350,7 +350,7 @@ body.has-about-hero {
   }
 }
 
-// Skill tags scattered under the section links, in the same pill style as the hint. The
+// Skill tags in level rows under the section links, in the same pill style as the hint. The
 // script lines their left edge up with the first link; without it they take the right side.
 .hero-skills {
   position: absolute;
@@ -378,8 +378,8 @@ body.has-about-hero {
   font-size: 0.78rem;
   line-height: 1.5;
   white-space: nowrap;
-  // a small fixed nudge per tag (set in the markup) breaks up the rows
-  transform: translate(calc(var(--dx, 0) * 1px), calc(var(--dy, 0) * 1px));
+  // a small fixed sideways nudge per tag (set in the markup) varies the spacing; rows stay level
+  transform: translateX(calc(var(--dx, 0) * 1px));
 }
 
 .navbar.navbar-over-hero {
