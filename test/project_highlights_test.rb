@@ -80,7 +80,7 @@ class ProjectHighlightsTest < Minitest::Test
     MARKDOWN
   end
 
-  def test_the_four_most_recent_projects_are_shown_newest_first
+  def test_the_two_most_recent_projects_are_shown_newest_first
     html = render_page(project_highlights: true)
 
     assert_match(
@@ -88,12 +88,12 @@ class ProjectHighlightsTest < Minitest::Test
       html
     )
     # newest first, chosen by date alone (the old `highlight` flag no longer decides)
-    order = ["Delta Project", "Gamma Project", "Beta Project", "Alpha Project"].map { |title| html.index(title) }
-    refute_includes order, nil
-    assert_equal order.sort, order
-    # only four: the oldest project is left out even though it is flagged
-    refute_includes html, "Epsilon Project"
-    assert_includes html, "beta tagline"
+    refute_nil html.index("Delta Project")
+    refute_nil html.index("Gamma Project")
+    assert_operator html.index("Delta Project"), :<, html.index("Gamma Project")
+    # only two: older projects are left out even when flagged
+    %w[Beta Alpha Epsilon].each { |name| refute_includes html, "#{name} Project" }
+    assert_includes html, "delta tagline"
     assert_includes html, 'data-path="assets/img/delta.png"'
     assert_includes html, 'data-sizes="200px"'
     assert_includes html, 'data-class="preview z-depth-1 rounded"'
@@ -104,7 +104,7 @@ class ProjectHighlightsTest < Minitest::Test
   def test_project_highlights_are_before_selected_publications
     html = render_page(project_highlights: true)
 
-    assert_operator html.index("Alpha Project"), :<, html.index("selected publication")
+    assert_operator html.index("Gamma Project"), :<, html.index("selected publication")
   end
 
   def test_absent_or_false_project_highlights_hides_the_section
@@ -112,7 +112,7 @@ class ProjectHighlightsTest < Minitest::Test
       html = render_page(project_highlights: flag)
 
       refute_includes html, "project highlights"
-      refute_includes html, "Beta Project"
+      refute_includes html, "Delta Project"
       assert_includes html, "selected publication"
     end
   end
