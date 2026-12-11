@@ -288,6 +288,11 @@ $about-hero-height-sm: 210px;
 
 body.has-about-hero {
   padding-top: $about-hero-height;
+
+  // the hero script sets the inset so the picture ends where the last nav icon does
+  .post-header > .profile.float-right {
+    margin-right: var(--hero-right-inset, 0px);
+  }
 }
 
 .about-hero {
