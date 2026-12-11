@@ -43,6 +43,7 @@ class ProjectHighlightsTest < Minitest::Test
       write_project(source, "beta", "Beta Project", "beta tagline", "2026-05-01", true, "assets/img/beta.png")
       write_project(source, "gamma", "Gamma Project", "gamma tagline", "2027-05-01", false, "assets/img/gamma.png")
       write_project(source, "delta", "Delta Project", "delta tagline", "2028-05-01", :omitted, "assets/img/delta.png")
+      write_project(source, "epsilon", "Epsilon Project", "epsilon tagline", "2024-05-01", true, "assets/img/epsilon.png")
 
       flag = "project_highlights: #{project_highlights}\n" unless project_highlights == :omitted
       File.write(File.join(source, "index.md"), <<~MARKDOWN)
@@ -79,16 +80,21 @@ class ProjectHighlightsTest < Minitest::Test
     MARKDOWN
   end
 
-  def test_highlighted_projects_are_discovered_and_sorted_newest_first
+  def test_the_four_most_recent_projects_are_shown_newest_first
     html = render_page(project_highlights: true)
 
-    assert_match(/<h2 class="about-section-heading">\s*(?:<strong>)?project highlights(?:<\/strong>)?\s*<\/h2>/, html)
-    refute_includes html, 'href="/al-folio/projects/"'
-    assert_operator html.index("Beta Project"), :<, html.index("Alpha Project")
+    assert_match(
+      %r{<h2 class="about-section-heading">\s*<a href="/al-folio/projects/" style="color: inherit"><strong>project highlights</strong></a>\s*</h2>},
+      html
+    )
+    # newest first, chosen by date alone (the old `highlight` flag no longer decides)
+    order = ["Delta Project", "Gamma Project", "Beta Project", "Alpha Project"].map { |title| html.index(title) }
+    refute_includes order, nil
+    assert_equal order.sort, order
+    # only four: the oldest project is left out even though it is flagged
+    refute_includes html, "Epsilon Project"
     assert_includes html, "beta tagline"
-    refute_includes html, "Gamma Project"
-    refute_includes html, "Delta Project"
-    assert_includes html, 'data-path="assets/img/beta.png"'
+    assert_includes html, 'data-path="assets/img/delta.png"'
     assert_includes html, 'data-sizes="200px"'
     assert_includes html, 'data-class="preview z-depth-1 rounded"'
     assert_includes html, 'data-zoomable="true"'
@@ -98,7 +104,7 @@ class ProjectHighlightsTest < Minitest::Test
   def test_project_highlights_are_before_selected_publications
     html = render_page(project_highlights: true)
 
-    assert_operator html.index("Beta Project"), :<, html.index("selected publication")
+    assert_operator html.index("Alpha Project"), :<, html.index("selected publication")
   end
 
   def test_absent_or_false_project_highlights_hides_the_section

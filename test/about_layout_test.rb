@@ -27,25 +27,31 @@ class AboutLayoutTest < Minitest::Test
 
     assert_includes about_layout, '<span class="font-weight-bold">{{ site.first_name }}</span>'
     assert_includes about_layout, '<span class="font-weight-bold">{{ site.last_name }}</span>'
-    assert_includes header, "<span class=\"font-weight-bold\">\n                {{- site.last_name -}}\n              </span>"
+    assert_includes header, "<span class=\"font-weight-bold\">\n              {{- site.last_name -}}\n            </span>"
     assert_includes footer, '<span class="font-weight-bold">{{ site.first_name }}</span>'
     assert_includes footer, '<span class="font-weight-bold">{{ site.last_name }}</span>'
   end
 
-  def test_site_identity_matches_section_heading_weight
+  def test_navbar_site_name_matches_the_nav_link_weight
     blog_styles = ROOT.join("_sass/_blog.scss").read
     navbar_styles = ROOT.join("_sass/_navbar.scss").read
 
     assert_includes blog_styles, ".post-title {"
     assert_includes blog_styles, "font-weight: 400;"
-    assert_includes navbar_styles, ".font-weight-bold {\n        font-weight: 400;\n      }"
+    assert_match(/&\.title \{\s*font-weight: 300;/, navbar_styles)
+    # keeps the navbar-brand size rather than the smaller nav link size
+    refute_match(/&\.title \{\s*font-size:/, navbar_styles)
+    assert_includes navbar_styles, ".font-weight-bold {\n        font-weight: inherit;\n      }"
   end
 
-  def test_navbar_brand_is_not_a_duplicate_about_link
+  def test_navbar_brand_is_the_link_to_the_about_page
     header = ROOT.join("_includes/header.liquid").read
 
-    assert_includes header, '<span class="navbar-brand title font-weight-lighter">'
-    refute_includes header, '<a class="navbar-brand title font-weight-lighter" href='
+    assert_includes header, '<a class="navbar-brand title font-weight-lighter" href="{{ about_url | relative_url }}"'
+    refute_includes header, '<span class="navbar-brand title font-weight-lighter">'
+    # no separate "about" tab beside it
+    refute_includes header, "<!-- About -->"
+    refute_includes header, "about_title"
   end
 
   def test_about_navigation_uses_the_about_layout_identity
@@ -57,13 +63,15 @@ class AboutLayoutTest < Minitest::Test
     refute_includes header, "page.permalink == '/'"
   end
 
-  def test_navbar_brand_uses_the_section_link_hover_color
+  def test_navbar_brand_uses_the_nav_link_hover_and_current_page_colours
     navbar_styles = ROOT.join("_sass/_navbar.scss").read
+    header = ROOT.join("_includes/header.liquid").read
 
-    assert_match(
-      /\.navbar-brand\s*\{.*?&\.title\s*\{.*?&:hover\s*\{\s*color: var\(--global-hover-color\);/m,
-      navbar_styles
-    )
+    assert_match(/&\.title \{.*?&:hover \{\s*color: var\(--global-hover-color\);/m, navbar_styles)
+    assert_match(/&\[aria-current="page"\] \{\s*font-weight: bolder;\s*color: var\(--global-theme-color\);/, navbar_styles)
+    assert_includes header, '{% if is_about_page %} aria-current="page"{% endif %}'
+    # clickable where the navbar floats over the about page's hero
+    assert_match(/\.navbar-brand,\s*\.navbar-toggler,\s*\.navbar-nav,\s*\.navbar-collapse\.show \{\s*pointer-events: auto;/, navbar_styles)
   end
 
   def test_about_section_headings_use_the_increased_preceding_spacing
@@ -121,9 +129,9 @@ class AboutLayoutTest < Minitest::Test
     assert_includes layout, '<a href="{{ \'/experience/\' | relative_url }}" style="color: inherit"><strong>previous role</strong></a>'
   end
 
-  def test_right_profile_matches_project_spacing
+  def test_right_profile_lines_up_with_the_subtitle
     styles = ROOT.join("_sass/_components.scss").read
 
-    assert_match(/\.profile\.float-right\s*\{\s*margin-left:\s*30px;\s*margin-top:\s*1rem;/, styles)
+    assert_match(/\.profile\.float-right\s*\{\s*margin-left:\s*30px;\s*(?:\/\/[^\n]*\n\s*)?margin-top:\s*0\.375rem;/, styles)
   end
 end

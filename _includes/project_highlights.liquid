@@ -1,5 +1,9 @@
+{% comment %}
+  Projects as publication-style rows. `bare=true` outputs only the list, for pages that put it
+  inside their own `.publications` block under a year heading (as the search expects).
+{% endcomment %}
 {% if include.projects and include.projects.size > 0 %}
-  <div class="publications">
+  {% unless include.bare %}<div class="publications">{% endunless %}
     <ol class="bibliography">
       {% for project in include.projects %}
         <li>
@@ -19,5 +23,5 @@
         </li>
       {% endfor %}
     </ol>
-  </div>
+  {% unless include.bare %}</div>{% endunless %}
 {% endif %}

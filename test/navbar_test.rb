@@ -22,9 +22,12 @@ class NavbarTest < Minitest::Test
     assert_includes styles, "margin-left: 0;"
     assert_includes styles, "margin-right: 0;"
     assert_includes styles, "margin-left: 0.5rem;"
-    assert_includes styles, "margin-right: 0.5rem;"
+    # the last icon ends at the edge shared with the about page's skill tags and picture
+    assert_includes styles, "$header-edge-inset: 1.5rem;"
+    assert_includes styles, "margin-right: $header-edge-inset;"
     assert_includes styles, "padding: 0;"
-    assert_includes styles, "justify-content: flex-start;"
+    # the theme toggle is as wide as its widest icon, with the icon at the right
+    assert_match(/#light-toggle \{.*?width: 1em;.*?justify-content: flex-end;/m, styles)
     refute_includes styles, "transform: translateY(4px);"
   end
 end

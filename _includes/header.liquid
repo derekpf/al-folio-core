@@ -20,11 +20,10 @@
         ></canvas>
         <p id="hand-cube-hint" class="hand-cube-hint" aria-hidden="true">click a face</p>
         {% if page.hero_skills %}
-          <!-- skill tags, under the section links, in level rows; each is nudged a little sideways to vary the spacing -->
+          <!-- skill tags, under the section links, in level rows flush with the content edge -->
           <ul id="hero-skills" class="hero-skills" aria-label="Skills">
             {% for skill in page.hero_skills %}
-              {% assign dx = forloop.index | times: 5 | modulo: 11 | minus: 5 %}
-              <li class="hero-skill" style="--dx: {{ dx }}">{{ skill }}</li>
+              <li class="hero-skill">{{ skill }}</li>
             {% endfor %}
           </ul>
         {% endif %}
@@ -40,27 +39,32 @@
     role="navigation"
   >
     <div class="container">
-      {% unless is_about_page %}
-        <span class="navbar-brand title font-weight-lighter">
-          {% if site.title == 'blank' %}
-            {% if site.first_name %}
-              <span class="font-weight-bold">
-                {{- site.first_name -}}
-              </span>
-            {% endif %}
-            {% if site.middle_name %}
-              {{- site.middle_name -}}
-            {% endif %}
-            {% if site.last_name %}
-              <span class="font-weight-bold">
-                {{- site.last_name -}}
-              </span>
-            {% endif %}
-          {% else %}
-            {{- site.title -}}
+      {% comment %} The site name links to the about page, which takes the place of an "about" tab {% endcomment %}
+      {% assign about_url = '/' %}
+      {% for p in site.pages %}
+        {% if p.layout == 'about' %}
+          {% assign about_url = p.url %}
+        {% endif %}
+      {% endfor %}
+      <a class="navbar-brand title font-weight-lighter" href="{{ about_url | relative_url }}"{% if is_about_page %} aria-current="page"{% endif %}>
+        {% if site.title == 'blank' %}
+          {% if site.first_name %}
+            <span class="font-weight-bold">
+              {{- site.first_name -}}
+            </span>
           {% endif %}
-        </span>
-      {% endunless %}
+          {% if site.middle_name %}
+            {{- site.middle_name -}}
+          {% endif %}
+          {% if site.last_name %}
+            <span class="font-weight-bold">
+              {{- site.last_name -}}
+            </span>
+          {% endif %}
+        {% else %}
+          {{- site.title -}}
+        {% endif %}
+      </a>
       <!-- Navbar Toggle -->
       <button
         class="navbar-toggler collapsed navbar-toggler-main"
@@ -78,25 +82,7 @@
 
       <div class="collapse navbar-collapse navbar-collapse-main" id="navbarNav">
         <ul class="navbar-nav navbar-menu-list flex-nowrap">
-          {% assign about_url = '/about/' %}
-          {% for p in site.pages %}
-            {% if p.layout == 'about' %}
-              {% assign about_title = p.title %}
-              {% assign about_url = p.url %}
-            {% endif %}
-          {% endfor %}
-
-          <!-- About -->
-          <li class="nav-item {% if is_about_page %}active{% endif %}">
-            <a class="nav-link" href="{{ about_url | relative_url }}">
-              {{- about_title }}
-              {% if is_about_page %}
-                <span class="sr-only">(current)</span>
-              {% endif %}
-            </a>
-          </li>
-
-          <!-- Other pages -->
+          <!-- Pages (the about page is reached through the site name) -->
           {% assign sorted_pages = site.pages | sort: 'nav_order' %}
           {% for p in sorted_pages %}
             {% if p.nav and p.autogen == null %}

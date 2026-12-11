@@ -4,6 +4,10 @@
 
 @use "variables" as v;
 
+// The one right edge shared by the nav icons, the about page's skill tags and its profile
+// picture: this far inside the page's content edge.
+$header-edge-inset: 1.5rem;
+
 .navbar {
   box-shadow: none;
   border-bottom: 1px solid var(--global-divider-color);
@@ -107,15 +111,27 @@
   .navbar-brand {
     color: var(--global-text-color);
 
+    // The site name is the link to the about page. It keeps its larger size but otherwise
+    // looks like the nav links beside it: the same weight, the hover colour, and the
+    // current-page style on the about page (in place of an "about" link).
     &.title {
-      font-weight: 400;
-
-      .font-weight-bold {
-        font-weight: 400;
-      }
+      font-weight: 300;
 
       &:hover {
         color: var(--global-hover-color);
+      }
+
+      &[aria-current="page"] {
+        font-weight: bolder;
+        color: var(--global-theme-color);
+
+        &:hover {
+          color: var(--global-hover-color);
+        }
+      }
+
+      .font-weight-bold {
+        font-weight: inherit;
       }
     }
   }
@@ -200,10 +216,16 @@
 }
 
 @media (min-width: 576px) {
+  // the last icon ends at the shared header edge
   .navbar.navbar-light .navbar-social-links {
     margin-left: 0.5rem;
-    margin-right: 0.5rem;
+    margin-right: $header-edge-inset;
     padding: 0;
+  }
+
+  // the about page's profile picture ends at the same edge
+  .post-header > .profile.float-right {
+    margin-right: $header-edge-inset;
   }
 }
 
@@ -253,12 +275,13 @@
   background-color: inherit;
   color: var(--global-text-color);
   cursor: pointer;
-  /* Fix footprint to prevent navbar shifting when icon changes */
-  width: 2rem;
+  /* Fixed footprint as wide as the widest icon (1em), so the navbar doesn't shift when the
+     icon changes; icons sit at the right so the last one ends at the shared header edge */
+  width: 1em;
   height: 2rem;
   display: inline-flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
 
   &:hover {
     color: var(--global-hover-color);
@@ -288,11 +311,6 @@ $about-hero-height-sm: 210px;
 
 body.has-about-hero {
   padding-top: $about-hero-height;
-
-  // the hero script sets the inset so the picture ends where the last nav icon does
-  .post-header > .profile.float-right {
-    margin-right: var(--hero-right-inset, 0px);
-  }
 }
 
 .about-hero {
@@ -355,20 +373,22 @@ body.has-about-hero {
   }
 }
 
-// Skill tags in level rows under the section links, in the same pill style as the hint. The
-// script lines their left edge up with the first link; without it they take the right side.
+// Skill tags in level rows under the section links, in the same pill style as the hint.
+// The box ends at the shared header edge (inside the container's 15px padding), like the
+// nav icons and the profile picture, and the rows are flush to that edge. Its width matches
+// the space under the links, so update it if the links change.
 .hero-skills {
   position: absolute;
   top: 3.7rem;
-  right: 0;
+  right: calc(15px + #{$header-edge-inset});
   bottom: 1rem;
-  width: 23rem;
+  width: 27rem;
   margin: 0;
-  padding: 0 0.25rem;
+  padding: 0;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-end;
   align-content: space-evenly;
   gap: 0.35rem 0.55rem;
   pointer-events: none;
@@ -383,8 +403,6 @@ body.has-about-hero {
   font-size: 0.78rem;
   line-height: 1.5;
   white-space: nowrap;
-  // a small fixed sideways nudge per tag (set in the markup) varies the spacing; rows stay level
-  transform: translateX(calc(var(--dx, 0) * 1px));
 }
 
 .navbar.navbar-over-hero {
@@ -398,6 +416,7 @@ body.has-about-hero {
     // Let clicks through to the canvas everywhere except the nav controls.
     pointer-events: none;
 
+    .navbar-brand,
     .navbar-toggler,
     .navbar-nav,
     .navbar-collapse.show {

@@ -8,6 +8,48 @@ html {
   scrollbar-gutter: stable;
 }
 
+// Page reveal and leave (see head.liquid): the page stays hidden while `page-loading` is on,
+// then everything fades in together... Pieces with their own fade (the hand-cube drawing and its
+// hint) skip it while hidden, so they are already shown when the page fades in.
+html.page-loading body {
+  opacity: 0;
+}
+
+// ...and fades out (faster) before a link to another page on the site is followed
+html.page-leaving body {
+  opacity: 0;
+  transition-duration: 0.2s;
+}
+
+html.page-loading .hand-cube-canvas,
+html.page-loading .hand-cube-hint {
+  transition: none;
+}
+
+body {
+  transition: opacity 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    transition: none;
+  }
+}
+
+// Body text is justified, with hyphenation so narrow columns don't open wide gaps between
+// words. Only running text: paragraphs, project and publication descriptions, CV bullets and
+// list items in articles; headings, titles, navigation and tags keep their alignment, and so
+// do centred blocks and table cells (such as the CV's date and location boxes).
+[role="main"] {
+  p:not(:where(.text-center, td, th) *),
+  .periodical,
+  .cv li,
+  article li {
+    text-align: justify;
+    hyphens: auto;
+  }
+}
+
 body {
   padding-bottom: 70px;
   color: var(--global-text-color);
@@ -18,8 +60,20 @@ body {
   h3,
   h4,
   h5,
-  h6 {
+  h6,
+  .experience-list > li {
     scroll-margin-top: 66px;
+  }
+}
+
+// Boxes that act as one link (see card-links.js): publications that have links, and CV
+// experience entries that link to their place on the experience page.
+.card-link {
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 2px;
   }
 }
 

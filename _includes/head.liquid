@@ -127,6 +127,107 @@
 {% endif %}
 <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 
+<!--
+  Page reveal: keep the page hidden until the images and frames on the first screen, the fonts
+  and the about page's hand-cube drawing are ready, then fade everything in at once. Content
+  further down keeps loading in the background. Gives up waiting after 2.5 s so a slow image
+  never hides the page; without JavaScript the page shows immediately.
+-->
+<script>
+  (function () {
+    var root = document.documentElement;
+    root.classList.add("page-loading");
+    var done = false;
+    var reveal = function () {
+      if (done) return;
+      done = true;
+      root.classList.remove("page-loading");
+    };
+    // The time limit starts at the first frame and reveals through two more frames, so the
+    // hidden page is always drawn first and the fade runs even if the first frame is late.
+    var revealSoon = function () {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(reveal);
+      });
+    };
+    requestAnimationFrame(function () {
+      setTimeout(revealSoon, 2500);
+    });
+    // Page leave: before following a link to another page on this site, fade this page out,
+    // so nothing is seen while it tears down (the PDF viewer turns black as it unloads, for one).
+    var leaving = false;
+    var leave = function (href) {
+      var url = new URL(href, window.location.href);
+      var samePage = url.pathname === window.location.pathname && url.search === window.location.search;
+      if (leaving || samePage) {
+        window.location.href = url.href;
+        return;
+      }
+      leaving = true;
+      root.classList.add("page-leaving");
+      var go = function () {
+        window.location.href = url.href;
+      };
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) go();
+      else setTimeout(go, 200);
+    };
+    window.leavePage = leave; // used by card-links.js
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest && event.target.closest("a[href]");
+      if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      var url = new URL(link.href, window.location.href);
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname && url.search === window.location.search) return; // a jump within this page
+      event.preventDefault();
+      leave(url.href);
+    });
+    // a page brought back by the back/forward buttons shows at once, without either fade
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      leaving = false;
+      root.classList.remove("page-leaving");
+      reveal();
+    });
+    var whenParsed = function (fn) {
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn, { once: true });
+      else fn();
+    };
+    var loaded = new Promise(function (resolve) {
+      window.addEventListener("load", resolve, { once: true });
+    });
+    // images and frames (such as the résumé PDF) that start out on the first screen
+    var firstScreen = new Promise(function (resolve) {
+      whenParsed(function () {
+        var pending = Array.prototype.filter.call(document.querySelectorAll("img, iframe"), function (el) {
+          if (el.tagName === "IMG" && el.complete) return false;
+          var box = el.getBoundingClientRect();
+          return box.top < window.innerHeight && box.bottom >= 0 && box.width > 0;
+        });
+        var left = pending.length;
+        if (!left) return resolve();
+        pending.forEach(function (el) {
+          var settle = function () {
+            if (--left === 0) resolve();
+          };
+          el.addEventListener("load", settle, { once: true });
+          el.addEventListener("error", settle, { once: true });
+        });
+      });
+    });
+    var fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    var hero = new Promise(function (resolve) {
+      whenParsed(function () {
+        var canvas = document.getElementById("hand-cube-canvas");
+        if (!canvas || canvas.classList.contains("is-ready")) resolve();
+        else document.addEventListener("hand-cube:settled", resolve, { once: true });
+      });
+    });
+    // wait two frames so the hand-cube's first frame is on screen before the fade starts
+    Promise.all([Promise.race([firstScreen, loaded]), fonts, hero]).then(revealSoon);
+  })();
+</script>
+
 {% if site.enable_darkmode %}
   <!-- Dark Mode -->
   <script src="{{ '/assets/js/theme.js' | relative_url | bust_file_cache }}"></script>
