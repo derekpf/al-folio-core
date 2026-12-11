@@ -32,7 +32,7 @@ class ProjectPageTest < Minitest::Test
     refute_includes styles, "article .row:has(figure)"
   end
 
-  def test_project_keywords_sit_beside_the_title_as_pills
+  def test_project_keywords_sit_below_the_title_as_pills
     layout = ROOT.join("_layouts/page.liquid").read
     navbar = ROOT.join("_sass/_navbar.scss").read
     blog = ROOT.join("_sass/_blog.scss").read
@@ -44,7 +44,9 @@ class ProjectPageTest < Minitest::Test
     )
     # the same pill style as the about page's skill tags
     assert_match(/\.hero-skill,\s*\.project-keyword \{\s*padding: 0\.2rem 0\.7rem;/, navbar)
-    assert_match(/\.project-title-row \{\s*display: flex;/, blog)
+    # the pills sit in their own row below the title, left-aligned and wrapping across the full width
+    assert_match(/\.project-keywords \{\s*display: flex;\s*flex-wrap: wrap;\s*justify-content: flex-start;/, blog)
+    refute_match(/calc\(\d+% - 0\.75rem\)/, blog)
     # a keyword list becomes a comma-separated meta tag
     assert_includes metadata, "{{ page.keywords | join: ', ' }}"
   end

@@ -58,6 +58,14 @@ body.non-home-page .post-title {
     border-bottom: 1px solid var(--global-divider-color);
     padding-bottom: 0.5rem;
     margin-bottom: 1.5rem;
+
+    // The visible gap above the title divider matches the visible gap below the footer divider
+    // (about 21px, to the top of the "back to projects" text): a title's text box already ends
+    // a little below its letters, so it needs 2px more; pill borders sit at their box edge, so
+    // the pill row's own bottom margin carries the rest (see .project-keywords).
+    &:not(:has(.project-keywords)) {
+      padding-bottom: calc(0.5rem + 2px);
+    }
   }
 
   .post-description {
@@ -68,41 +76,15 @@ body.non-home-page .post-title {
     }
   }
 
-  // title on the left, keyword pills on the right; on phones the pills go under the title
-  .project-title-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-
-    .post-title {
-      flex: 1 1 auto;
-      min-width: 0;
-    }
-  }
-
+  // the title, with its keyword pills in a row below it that wraps across the full width
   .project-keywords {
-    flex: 0 1 auto;
-    max-width: 45%;
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: flex-start;
     gap: 0.35rem 0.55rem;
-    margin: 0 0 0.5rem;
+    margin: 0.25rem 0 calc(0.5rem + 5px);
     padding: 0;
     list-style: none;
-  }
-
-  @media (max-width: 575.98px) {
-    .project-title-row {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .project-keywords {
-      max-width: none;
-      justify-content: flex-start;
-    }
   }
 
   // twice the usual space between a figure's caption and the text that follows

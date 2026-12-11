@@ -53,6 +53,18 @@ table > caption {
   margin-bottom: 0.5rem;
 }
 
+// Figure rows stacked directly on top of each other (no caption between) form one grid: the gap
+// between the rows matches the 30px gutter between their columns. The lower row keeps its `mt-3`
+// margins (row and column, 16px each, set !important by the Tailwind compatibility layer, which
+// unlayered CSS cannot override), so the upper row gives back the 2px over 30.
+.row:has(figure):has(+ .row figure) {
+  margin-bottom: -2px;
+
+  figure {
+    margin-bottom: 0;
+  }
+}
+
 // A row of figures with differently shaped images: each column grows in proportion to its image's
 // aspect ratio (width / height, set as `--aspect` on the column), so the images come out the same
 // height. Columns still stack on narrow screens.

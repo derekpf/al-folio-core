@@ -11,7 +11,7 @@ layout: default
 {% comment %}
   Project pages (anything in the `projects` collection) always get a divider under the title and a
   closing divider with a link back to the projects page, whatever their front matter says, and
-  show their `keywords` as pills beside the title.
+  show their `keywords` as pills below the title.
 {% endcomment %}
 {% assign is_project_page = false %}
 {% if page.collection == 'projects' %}
@@ -21,7 +21,7 @@ layout: default
 <div class="post{% if is_project_page %} project-page{% endif %}">
   <header class="post-header">
     {% if is_project_page %}
-      <!-- project title, with its keywords (front matter `keywords:`, a list) to the right -->
+      <!-- project title, with its keywords (front matter `keywords:`, a list) in a row below it -->
       <div class="project-title-row">
         <h1 class="post-title">{{ page.title }}</h1>
         {% if page.keywords and page.keywords.size > 0 %}
