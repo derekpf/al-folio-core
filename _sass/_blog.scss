@@ -48,6 +48,79 @@ body.non-home-page .post-title {
   text-transform: capitalize;
 }
 
+// Project pages (see page.liquid): the site's thin divider under the title and again at the end,
+// above a link back to the projects page. The footer mirrors the header: the space above its
+// divider matches the space below the title's (1.5rem), and the space from its divider down to the
+// link matches the space from the title up to its divider (the title's 0.5rem bottom margin plus
+// the header's 0.5rem padding).
+.project-page {
+  .post-header {
+    border-bottom: 1px solid var(--global-divider-color);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .post-description {
+    margin-bottom: 0.5rem;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  // title on the left, keyword pills on the right; on phones the pills go under the title
+  .project-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+
+    .post-title {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+  }
+
+  .project-keywords {
+    flex: 0 1 auto;
+    max-width: 45%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem 0.55rem;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (max-width: 575.98px) {
+    .project-title-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .project-keywords {
+      max-width: none;
+      justify-content: flex-start;
+    }
+  }
+
+  // twice the usual space between a figure's caption and the text that follows
+  .caption {
+    margin-bottom: 3rem;
+  }
+
+  .project-footer {
+    border-top: 1px solid var(--global-divider-color);
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+  }
+
+  .project-back-link i {
+    margin-right: 0.35rem;
+  }
+}
+
 .post-list {
   margin: 0;
   margin-bottom: 40px;

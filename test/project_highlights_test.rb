@@ -42,7 +42,7 @@ class ProjectHighlightsTest < Minitest::Test
       write_project(source, "alpha", "Alpha Project", "alpha tagline", "2025-05-01", true, "assets/img/alpha.png")
       write_project(source, "beta", "Beta Project", "beta tagline", "2026-05-01", true, "assets/img/beta.png")
       write_project(source, "gamma", "Gamma Project", "gamma tagline", "2027-05-01", false, "assets/img/gamma.png")
-      write_project(source, "delta", "Delta Project", "delta tagline", "2028-05-01", :omitted, "assets/img/delta.png")
+      write_project(source, "delta", "Delta Project", "delta tagline", "2028-05-01", :omitted, "assets/img/delta.png", "Delta details.")
       write_project(source, "epsilon", "Epsilon Project", "epsilon tagline", "2024-05-01", true, "assets/img/epsilon.png")
 
       flag = "project_highlights: #{project_highlights}\n" unless project_highlights == :omitted
@@ -67,7 +67,7 @@ class ProjectHighlightsTest < Minitest::Test
     end
   end
 
-  def write_project(source, slug, title, tagline, date, highlight, image)
+  def write_project(source, slug, title, tagline, date, highlight, image, body = "")
     highlight_line = "highlight: #{highlight}\n" unless highlight == :omitted
     File.write(File.join(source, "_projects", "#{slug}.md"), <<~MARKDOWN)
       ---
@@ -77,6 +77,7 @@ class ProjectHighlightsTest < Minitest::Test
       #{highlight_line}img: #{image}
       tagline: #{tagline}
       ---
+      #{body}
     MARKDOWN
   end
 
@@ -99,6 +100,17 @@ class ProjectHighlightsTest < Minitest::Test
     assert_includes html, 'data-class="preview z-depth-1 rounded"'
     assert_includes html, 'data-zoomable="true"'
     assert_includes html, 'data-avoid-scaling="true"'
+  end
+
+  def test_only_projects_with_a_page_link_their_box_to_it
+    html = render_page(project_highlights: true)
+
+    # Delta has body text, so its box links to its page; Gamma has none and stays plain
+    assert_match(
+      %r{<div\s+class="description-border"\s+data-card-link="/al-folio/projects/delta(?:/|\.html)" role="link" tabindex="0" aria-label="Delta Project"\s+>},
+      html
+    )
+    assert_equal 1, html.scan("data-card-link").length
   end
 
   def test_project_highlights_are_before_selected_publications

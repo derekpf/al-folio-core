@@ -8,9 +8,33 @@ layout: default
   </style>
 {% endif %}
 
-<div class="post">
+{% comment %}
+  Project pages (anything in the `projects` collection) always get a divider under the title and a
+  closing divider with a link back to the projects page, whatever their front matter says, and
+  show their `keywords` as pills beside the title.
+{% endcomment %}
+{% assign is_project_page = false %}
+{% if page.collection == 'projects' %}
+  {% assign is_project_page = true %}
+{% endif %}
+
+<div class="post{% if is_project_page %} project-page{% endif %}">
   <header class="post-header">
-    <h1 class="post-title">{{ page.title }}</h1>
+    {% if is_project_page %}
+      <!-- project title, with its keywords (front matter `keywords:`, a list) to the right -->
+      <div class="project-title-row">
+        <h1 class="post-title">{{ page.title }}</h1>
+        {% if page.keywords and page.keywords.size > 0 %}
+          <ul class="project-keywords" aria-label="Keywords">
+            {% for keyword in page.keywords %}
+              <li class="project-keyword">{{ keyword }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    {% else %}
+      <h1 class="post-title">{{ page.title }}</h1>
+    {% endif %}
     <p class="post-description">{{ page.description }}</p>
   </header>
 
@@ -23,6 +47,14 @@ layout: default
     <div class="publications">
       {% bibliography --cited_in_order %}
     </div>
+  {% endif %}
+
+  {% if is_project_page %}
+    <footer class="project-footer">
+      <a class="project-back-link" href="{{ '/projects/' | relative_url }}">
+        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> back to projects
+      </a>
+    </footer>
   {% endif %}
 
   {% if site.plugins contains 'al_comments' %}

@@ -13,8 +13,15 @@
                 {% include figure.liquid loading="eager" path=project.img sizes="200px" class="preview z-depth-1 rounded" zoomable=true avoid_scaling=true alt=project.img %}
               {% endif %}
             </div>
+            {% comment %} a project with a page of its own (any body text) links its box to that page {% endcomment %}
+            {% assign project_body = project.content | strip %}
             <div class="col-sm-8">
-              <div class="description-border">
+              <div
+                class="description-border"
+                {% if project_body != '' %}
+                  data-card-link="{{ project.url | relative_url }}" role="link" tabindex="0" aria-label="{{ project.title | escape }}"
+                {% endif %}
+              >
                 <div class="title description-title">{{ project.title }}</div>
                 <div class="periodical">{{ project.tagline }}</div>
               </div>

@@ -394,7 +394,9 @@ body.has-about-hero {
   pointer-events: none;
 }
 
-.hero-skill {
+// The keyword pill: the about page's skill tags and the keywords beside project titles
+.hero-skill,
+.project-keyword {
   padding: 0.2rem 0.7rem;
   border: 1px solid var(--global-divider-color);
   border-radius: 999px;

@@ -27,11 +27,40 @@ ul.task-list input[type="checkbox"] {
 
 // Caption
 
+// The site's one caption style, for every caption: `.caption` (what the figure, video and audio
+// includes output), Bootstrap's `.figure-caption` and table captions. Smaller and a little lighter
+// than body text (mixed toward the background, so it holds in both themes) and justified like it,
+// so captions read as captions.
+.caption,
+.figure-caption,
+table > caption {
+  font-size: 0.8rem;
+  font-weight: 300;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--global-text-color) 70%, var(--global-bg-color));
+  text-align: justify;
+  hyphens: auto;
+}
+
+// Captions sit close to their figures: half the old gap, whether the caption is inside the
+// figure or follows a row of figures (whose bottom margin shrinks to make room).
 .caption {
-  font-size: 0.875rem;
-  margin-top: 0.75rem;
+  margin-top: 0.375rem;
   margin-bottom: 1.5rem;
-  text-align: center;
+}
+
+.row:has(+ .caption) figure {
+  margin-bottom: 0.5rem;
+}
+
+// A row of figures with differently shaped images: each column grows in proportion to its image's
+// aspect ratio (width / height, set as `--aspect` on the column), so the images come out the same
+// height. Columns still stack on narrow screens.
+@media (min-width: 576px) {
+  .row.figures-same-height > [class*="col"] {
+    flex: var(--aspect, 1) 1 0%;
+    max-width: none;
+  }
 }
 
 // Card
