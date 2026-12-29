@@ -14,6 +14,19 @@ class StyleRuntimeContractTest < Minitest::Test
     assert_includes layout_scss, "html {\n  scrollbar-gutter: stable;\n}"
   end
 
+  # The hazes are drawn behind <body>, so a background on <body> (Tailwind's base layer sets one)
+  # would hide them.
+  def test_background_hazes_show_through_the_body
+    layout_scss = ROOT.join("_sass/_layout.scss").read
+    themes_scss = ROOT.join("_sass/_themes.scss").read
+
+    assert_match(/^html::before \{[^}]*position: fixed;[^}]*z-index: -1;/m, layout_scss)
+    assert_match(/^body \{[^}]*background-color: transparent;/m, layout_scss)
+    %w[color strength].each do |setting|
+      assert_equal 1, themes_scss.scan(/--global-haze-#{setting}:/).length, "light and dark mode share one haze #{setting}"
+    end
+  end
+
   def test_tailwind_entry_contract
     tailwind_app_css = ROOT.join("assets/tailwind/app.css").read
 

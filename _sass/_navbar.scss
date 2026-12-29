@@ -11,8 +11,10 @@ $header-edge-inset: 1.5rem;
 .navbar {
   box-shadow: none;
   border-bottom: 1px solid var(--global-divider-color);
-  background-color: var(--global-bg-color);
-  opacity: 0.95;
+  // frosted, so the background hazes carry on behind it and content scrolling under it stays quiet
+  background-color: color-mix(in srgb, var(--global-bg-color) 70%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
 
   .navbar-collapse-main {
     justify-content: flex-end;
@@ -320,7 +322,6 @@ body.has-about-hero {
   right: 0;
   height: $about-hero-height;
   border-bottom: 1px solid var(--global-divider-color);
-  background-color: var(--global-bg-color);
 }
 
 .about-hero-inner {
@@ -414,6 +415,8 @@ body.has-about-hero {
 
   &:not(.is-past-hero) {
     background-color: transparent;
+    -webkit-backdrop-filter: none; // or it would blur the drawing
+    backdrop-filter: none;
     border-bottom-color: transparent;
     // Let clicks through to the canvas everywhere except the nav controls.
     pointer-events: none;

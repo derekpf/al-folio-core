@@ -2,16 +2,91 @@
  * Content
  ******************************************************************************/
 
+@use "sass:list";
+@use "sass:math";
 @use "variables" as v;
 
 html {
   scrollbar-gutter: stable;
 }
 
-// The theme's background on the page itself, not only on <body>: the page fades by hiding
-// <body> (below), and without this what shows through is up to the browser.
+// The theme's background is on the page itself, not on <body>: the page fades by hiding <body>
+// (below), so the background stays put while the content fades over it.
 html {
   background-color: var(--global-bg-color);
+}
+
+// The background hazes fade in small steps rather than smoothly, which leaves faint contour lines
+// like the ones a screen's few dark shades draw in a dark gradient. As there, the steps are uneven:
+// these are their relative sizes from the middle outwards, gone through `$haze-repeats` times. Each
+// step is spread over `$haze-softness` of its width: more blurs the lines, 0 makes them hard edges.
+$haze-steps: 4 2 3 1 3 2;
+$haze-repeats: 5;
+$haze-softness: 0.8;
+
+// How far out a haze has faded to `$level` (1 in the middle, 0 at the edge). The fade is
+// (1 - r^3)^3, which holds its colour near the middle and then falls away.
+@function haze-radius($level) {
+  $radius: math.pow(1 - math.pow(math.clamp(0, $level, 1), math.div(1, 3)), math.div(1, 3));
+  @return math.div(math.round($radius * 10000), 100) * 1%;
+}
+
+@function haze($color, $radius, $position, $strength: 1) {
+  $total: 0;
+  @each $step in $haze-steps {
+    $total: $total + $step * $haze-repeats;
+  }
+  $stops: ();
+  $level: 1;
+  @for $i from 1 through $haze-repeats {
+    @each $step in $haze-steps {
+      $drop: math.div($step, $total);
+      $middle: $level - $drop * 0.5;
+      $spread: $drop * $haze-softness * 0.5;
+      @each $side, $at in (1: $level, -1: $level - $drop) {
+        $alpha: math.div(math.round(math.max($at, 0) * $strength * 1000), 1000);
+        $stops: list.append($stops, oklch(from $color l c h / #{$alpha}) haze-radius($middle + $side * $spread), comma);
+      }
+      $level: $level - $drop;
+    }
+  }
+  @return radial-gradient(circle $radius at $position, $stops);
+}
+
+// Background hazes: a few spread around the window, behind everything and still while the page
+// scrolls. They sit mostly in the margins, clear of the text. Light and dark mode draw exactly the
+// same hazes; the layer's opacity blends them into either background.
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  // the tallest the window gets, so they don't shift as a phone's address bar comes and goes
+  height: 100lvh;
+  pointer-events: none;
+  opacity: var(--global-haze-strength);
+  // the haze colour, darker and more saturated, and its neighbours on either side of the hue wheel
+  --haze: oklch(from var(--global-haze-color) calc(l - 0.1) calc(c * 1.35) h);
+  --haze-blue: oklch(from var(--haze) l c calc(h + 35));
+  --haze-green: oklch(from var(--haze) l c calc(h - 45));
+  background-image:
+    haze(var(--haze-blue), clamp(15rem, 29vw, 42rem), 0% 3%), haze(var(--haze), clamp(22rem, 56vw, 80rem), 120% 18%),
+    haze(var(--haze-green), clamp(11rem, 22vw, 32rem), 3% 103%, 0.9);
+
+  // in windows too narrow to have margins the text runs over them, so they are fainter
+  @media (max-width: 1199.98px) {
+    opacity: calc(var(--global-haze-strength) * 0.65);
+  }
+}
+
+html.transition::before {
+  transition: opacity 240ms ease;
+}
+
+@media print, (forced-colors: active) {
+  html::before {
+    display: none;
+  }
 }
 
 // Page reveal and leave (see head.liquid): the page stays hidden while `page-loading` is on,
@@ -59,7 +134,7 @@ body {
 body {
   padding-bottom: 70px;
   color: var(--global-text-color);
-  background-color: var(--global-bg-color);
+  background-color: transparent; // the page's background and hazes are on <html>
 
   h1,
   h2,

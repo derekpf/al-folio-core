@@ -182,7 +182,7 @@
       }
 
       div.abstract.hidden {
-        border: dashed 1px var(--global-bg-color);
+        border: dashed 1px transparent;
       }
 
       div.abstract.hidden.open {
@@ -190,7 +190,7 @@
       }
     }
     div.award.hidden {
-      border: dashed 1px var(--global-bg-color);
+      border: dashed 1px transparent;
     }
     div.award.hidden.open {
       border-color: var(--global-highlight-color);
