@@ -335,6 +335,26 @@ body.has-about-hero {
   }
 }
 
+// Attached to the page like that, the band would come away from the bar when the page is pulled
+// past its top. So it is pinned like the bar instead, and slides off as far as the page has
+// scrolled, in browsers that can tie an animation to that. On paper it stays with the page.
+@media screen {
+  @supports (animation-timeline: scroll()) {
+    .about-hero {
+      position: fixed;
+      animation: about-hero-scroll linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0px $about-hero-height;
+    }
+  }
+}
+
+@keyframes about-hero-scroll {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
 .about-hero-inner {
   position: relative;
   height: 100%;
@@ -448,6 +468,7 @@ body.has-about-hero {
 
   .about-hero {
     height: $about-hero-height-sm;
+    animation-range: 0px $about-hero-height-sm;
   }
 
   // the drawing fills the narrow band, so there is no room beside it
