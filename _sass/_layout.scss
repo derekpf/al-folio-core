@@ -8,6 +8,12 @@ html {
   scrollbar-gutter: stable;
 }
 
+// The theme's background on the page itself, not only on <body>: the page fades by hiding
+// <body> (below), and without this what shows through is up to the browser.
+html {
+  background-color: var(--global-bg-color);
+}
+
 // Page reveal and leave (see head.liquid): the page stays hidden while `page-loading` is on,
 // then everything fades in together... Pieces with their own fade (the hand-cube drawing and its
 // hint) skip it while hidden, so they are already shown when the page fades in.
