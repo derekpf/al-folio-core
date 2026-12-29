@@ -8,11 +8,15 @@
 // picture: this far inside the page's content edge.
 $header-edge-inset: 1.5rem;
 
+// The header's frosted background, on the navbar and on the about page's hero alike: the background
+// hazes carry on behind it, toned down.
+$header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
+
 .navbar {
   box-shadow: none;
   border-bottom: 1px solid var(--global-divider-color);
-  // frosted, so the background hazes carry on behind it and content scrolling under it stays quiet
-  background-color: color-mix(in srgb, var(--global-bg-color) 70%, transparent);
+  background-color: $header-bg;
+  // keeps content scrolling under it quiet
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 
@@ -303,9 +307,10 @@ $header-edge-inset: 1.5rem;
 }
 
 /*******************************************************************************
- * About hero (page.leap_hand_cube): a taller band under a transparent navbar.
- * Once the band has scrolled under the navbar, `.is-past-hero` restores the
- * usual opaque bar and its border.
+ * About hero (page.leap_hand_cube): a taller band under a transparent navbar,
+ * with the navbar's background. Once the band has scrolled under the navbar,
+ * `.is-past-hero` hands the background and border over to the bar, so the
+ * header looks the same throughout.
  ******************************************************************************/
 
 $about-hero-height: 260px;
@@ -322,6 +327,12 @@ body.has-about-hero {
   right: 0;
   height: $about-hero-height;
   border-bottom: 1px solid var(--global-divider-color);
+  background-color: $header-bg;
+
+  // the bar has the background now, and on top of this one it would look more solid
+  &:has(~ .navbar.is-past-hero) {
+    background-color: transparent;
+  }
 }
 
 .about-hero-inner {
@@ -409,10 +420,6 @@ body.has-about-hero {
 }
 
 .navbar.navbar-over-hero {
-  transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
-
   &:not(.is-past-hero) {
     background-color: transparent;
     -webkit-backdrop-filter: none; // or it would blur the drawing
