@@ -13,6 +13,12 @@ footer.fixed-bottom {
     text-align: center;
   }
 
+  // The name sits in spans, which the base typography paints in the page's text colour: that
+  // is the same shade as this inverted banner, so they have to take the banner's colour instead
+  span {
+    color: inherit;
+  }
+
   a {
     color: var(--global-footer-link-color);
 
