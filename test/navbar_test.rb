@@ -30,14 +30,19 @@ class NavbarTest < Minitest::Test
     refute_includes styles, "transform: translateY(4px);"
   end
 
-  def test_phone_menu_hangs_from_the_bar_like_a_curtain
+  def test_phone_menu_comes_down_around_its_button_like_a_curtain
     styles = ROOT.join("_sass/_navbar.scss").read
     header = ROOT.join("_includes/header.liquid").read
     script = ROOT.join("assets/js/nav-toggle.js").read
     menu = styles[/\.navbar-collapse-main \{\n      position: absolute;.*?\n    \}\n/m]
 
     refute_nil menu
-    assert_match(/right: \$page-inset;\s*width: auto;/, menu)
+    assert_match(/top: \$menu-gap;\s*right: \$menu-gap;\s*width: auto;/, menu)
+    assert_includes menu, "border-radius: 0.25rem;"
+    # the button is over the menu's first row
+    assert_match(/\.navbar-toggler-main \{[^}]*position: relative;\s*z-index: 1;/, styles)
+    # (not padding, which the closed menu would keep)
+    assert_match(/\.navbar-menu-list \{\s*min-height: 0;\s*padding: 0 [^}]*&::before \{[^}]*height: 2\.5rem;/, styles)
     assert_includes menu, "@include frosted;"
     assert_match(/grid-template-rows: 0fr;.*&\.show \{\s*grid-template-rows: 1fr;/m, menu)
     # `.collapse` would take the closed menu away at once

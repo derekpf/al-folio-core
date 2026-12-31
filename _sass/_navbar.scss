@@ -9,6 +9,7 @@
 $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
 
 $page-inset: 15px; // of the page's content, from the edges of its container
+$menu-gap: 5px; // around the phone menu, to the edges of the window
 
 @mixin frosted {
   background-color: $header-bg;
@@ -42,8 +43,8 @@ $page-inset: 15px; // of the page's content, from the edges of its container
   }
 }
 
-// On phones the links are in a menu that hangs from the bar at the right, as wide as the links are.
-// It comes down like a curtain: its bottom edge moves, and the links stay where they are.
+// On phones the links are in a menu at the top right, as wide as they are, with the button that opens it
+// in its first row. It comes down like a curtain: its bottom edge moves, and the links stay where they are.
 @media (max-width: 575.98px) {
   .navbar {
     // in line with the page's content
@@ -53,12 +54,14 @@ $page-inset: 15px; // of the page's content, from the edges of its container
     .navbar-toggler-main {
       margin-left: auto;
       margin-right: -0.75rem; // the icon ends at the edge, not the space around it
+      position: relative;
+      z-index: 1; // over the menu
     }
 
     .navbar-collapse-main {
       position: absolute;
-      top: 100%;
-      right: $page-inset;
+      top: $menu-gap;
+      right: $menu-gap;
       width: auto;
       display: grid;
       grid-template-rows: 0fr;
@@ -66,7 +69,7 @@ $page-inset: 15px; // of the page's content, from the edges of its container
       overflow: clip;
       visibility: hidden;
       border: 1px solid var(--global-divider-color);
-      border-radius: 0 0 0.25rem 0.25rem;
+      border-radius: 0.25rem;
       @include frosted;
       // it goes up faster, to be gone when a link in it brings the next page
       transition:
@@ -86,7 +89,14 @@ $page-inset: 15px; // of the page's content, from the edges of its container
 
     .navbar-menu-list {
       min-height: 0;
-      padding: 0 0.9rem;
+      padding: 0 ($page-inset - $menu-gap - 1px); // the links end in line with the button and the page
+
+      // the button's row, as tall as the links'
+      &::before {
+        content: "";
+        flex: none;
+        height: 2.5rem;
+      }
     }
 
     // spread over the width of the links
@@ -293,9 +303,9 @@ $page-inset: 15px; // of the page's content, from the edges of its container
     transition: all 0.2s;
   }
 
+  // the x is in the middle of where the three bars were
   .top-bar {
-    transform: rotate(45deg);
-    transform-origin: 10% 10%;
+    transform: translateY(6px) rotate(45deg);
   }
 
   .middle-bar {
@@ -303,14 +313,13 @@ $page-inset: 15px; // of the page's content, from the edges of its container
   }
 
   .bottom-bar {
-    transform: rotate(-45deg);
-    transform-origin: 10% 90%;
+    transform: translateY(-6px) rotate(-45deg);
   }
 }
 
 .navbar-toggler.collapsed {
   .top-bar {
-    transform: rotate(0);
+    transform: translateY(0) rotate(0);
   }
 
   .middle-bar {
@@ -318,7 +327,7 @@ $page-inset: 15px; // of the page's content, from the edges of its container
   }
 
   .bottom-bar {
-    transform: rotate(0);
+    transform: translateY(0) rotate(0);
   }
 }
 
