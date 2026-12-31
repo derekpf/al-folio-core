@@ -111,7 +111,7 @@ html.page-leaving {
 html.page-leaving {
   [role="main"],
   .about-hero-inner {
-    transition-duration: 0.2s;
+    transition-duration: var(--page-fade-out, 0.2s);
   }
 }
 
@@ -139,6 +139,23 @@ html.page-arriving {
 @media (prefers-reduced-motion: no-preference) {
   @view-transition {
     navigation: auto;
+  }
+}
+
+// The new page fades in over the old one. (By default the old one fades out too and the two are added
+// up, which shows as a flash when they are not quite in step.)
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  // instead of the browser's own animations, one of which sets the blend mode that adds them up
+  animation: page-blend 0.25s ease both;
+}
+
+@keyframes page-blend {
+  from {
+    opacity: 0;
   }
 }
 

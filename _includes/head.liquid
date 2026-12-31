@@ -168,6 +168,17 @@
     // Page leave: before following a link to another page on this site, fade this page's content out,
     // so nothing is seen while it tears down (the PDF viewer turns black as it unloads, for one).
     var leaving = false;
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    var fadeOut = function () {
+      markScroll();
+      root.classList.add("page-leaving");
+    };
+    var fadeThen = function (go) {
+      leaving = true;
+      fadeOut();
+      if (still.matches) go();
+      else setTimeout(go, 200);
+    };
     var leave = function (href) {
       var url = new URL(href, window.location.href);
       var samePage = url.pathname === window.location.pathname && url.search === window.location.search;
@@ -175,14 +186,9 @@
         window.location.href = url.href;
         return;
       }
-      leaving = true;
-      markScroll();
-      root.classList.add("page-leaving");
-      var go = function () {
+      fadeThen(function () {
         window.location.href = url.href;
-      };
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) go();
-      else setTimeout(go, 200);
+      });
     };
     window.leavePage = leave; // used by card-links.js
     document.addEventListener("click", function (event) {
@@ -195,6 +201,39 @@
       event.preventDefault();
       leave(url.href);
     });
+    // Reloading fades the page out in the same way. The keys for it can wait for that...
+    var mac = /Mac|iPhone|iPad/.test(navigator.platform);
+    document.addEventListener("keydown", function (event) {
+      if (event.defaultPrevented || event.shiftKey || event.altKey) return; // with shift it skips the cache, which a script cannot
+      var command = mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
+      var reload = event.key === "F5" ? !event.ctrlKey && !event.metaKey : command && event.key.toLowerCase() === "r";
+      if (!reload || (leaving && !event.repeat)) return; // (pressed again, the browser reloads at once)
+      event.preventDefault();
+      if (leaving) return; // held down
+      fadeThen(function () {
+        window.location.reload();
+      });
+    });
+    // ...but the browser's own buttons cannot, so the fade only has the time that the next page takes to
+    // answer, and is faster. What is clicked in the page is left out: it may be a link that opens another program.
+    var clicked = -Infinity;
+    document.addEventListener(
+      "click",
+      function (event) {
+        clicked = event.timeStamp;
+      },
+      true
+    );
+    window.addEventListener("beforeunload", function (event) {
+      if (leaving || still.matches || event.timeStamp - clicked < 1000) return;
+      root.style.setProperty("--page-fade-out", "0.1s");
+      fadeOut();
+      setTimeout(function () {
+        if (leaving) return;
+        root.classList.remove("page-leaving"); // still here: it was stopped
+        root.style.removeProperty("--page-fade-out");
+      }, 2500);
+    });
     // A page brought back as it was by the back/forward buttons shows at once, without either fade.
     // (Browsers with view transitions blend the two pages: see _layout.scss.)
     window.addEventListener("pageshow", function (event) {
@@ -202,11 +241,30 @@
       leaving = false;
       root.classList.add("page-restored");
       root.classList.remove("page-leaving");
+      root.style.removeProperty("--page-fade-out");
       reveal();
       requestAnimationFrame(function () {
         requestAnimationFrame(function () {
           root.classList.remove("page-restored");
         });
+      });
+    });
+    // Firefox shows a white page between a page with its PDF viewer in it (such as the résumé) and the
+    // next one. So as the page goes, an empty frame of the same size takes the viewer's place, and it
+    // gets the PDF again if the page is brought back as it was.
+    window.addEventListener("pagehide", function () {
+      Array.prototype.forEach.call(document.querySelectorAll('iframe[src*=".pdf"]'), function (frame) {
+        var empty = frame.cloneNode(false);
+        empty.setAttribute("data-pdf-src", empty.getAttribute("src"));
+        empty.removeAttribute("src");
+        frame.replaceWith(empty);
+      });
+    });
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      Array.prototype.forEach.call(document.querySelectorAll("iframe[data-pdf-src]"), function (frame) {
+        frame.setAttribute("src", frame.getAttribute("data-pdf-src"));
+        frame.removeAttribute("data-pdf-src");
       });
     });
     var whenParsed = function (fn) {

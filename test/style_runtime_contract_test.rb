@@ -47,6 +47,8 @@ class StyleRuntimeContractTest < Minitest::Test
     layout_scss = ROOT.join("_sass/_layout.scss").read
 
     assert_match(/prefers-reduced-motion: no-preference\) \{\n  @view-transition \{\n    navigation: auto;/, layout_scss)
+    assert_match(/^::view-transition-old\(root\) \{\n  animation: none;/, layout_scss)
+    assert_match(/^::view-transition-new\(root\) \{[^}]*animation: page-blend /m, layout_scss)
     assert_match(/^html\.page-restored \{[^}]*transition: none;/m, layout_scss)
   end
 
@@ -65,5 +67,26 @@ class StyleRuntimeContractTest < Minitest::Test
 
     assert_includes repository_include, 'class="repo p-2 text-center"'
     assert_includes repository_user_include, 'class="repo p-2 text-center"'
+  end
+
+  def test_pdf_viewer_is_gone_before_the_next_page_comes
+    head = ROOT.join("_includes/head.liquid").read
+
+    # Firefox shows a white page in between otherwise
+    assert_match(/addEventListener\("pagehide", function \(\) \{.*?iframe\[src\*="\.pdf"\].*?empty\.removeAttribute\("src"\);\s*frame\.replaceWith\(empty\);/m, head)
+    assert_match(/if \(!event\.persisted\) return;.*?iframe\[data-pdf-src\].*?frame\.setAttribute\("src", frame\.getAttribute\("data-pdf-src"\)\);/m, head)
+  end
+
+  def test_reloading_fades_out_like_changing_pages
+    head = ROOT.join("_includes/head.liquid").read
+
+    # the keys wait for the fade, except those that skip the cache
+    assert_includes head, "if (event.defaultPrevented || event.shiftKey || event.altKey) return;"
+    assert_match(/event\.preventDefault\(\);\s*if \(leaving\) return;[^\n]*\n\s*fadeThen\(function \(\) \{\s*window\.location\.reload\(\);/, head)
+    # the button cannot, so its fade is faster; a link to another program does not start it, and it is undone if nothing comes
+    assert_match(/addEventListener\("beforeunload", function \(event\) \{\s*if \(leaving \|\| still\.matches \|\| event\.timeStamp - clicked < 1000\) return;\s*root\.style\.setProperty\("--page-fade-out", "0\.1s"\);\s*fadeOut\(\);\s*setTimeout/, head)
+    %w[_layout _navbar].each do |sheet|
+      assert_includes ROOT.join("_sass/#{sheet}.scss").read, "transition-duration: var(--page-fade-out, 0.2s);"
+    end
   end
 end
