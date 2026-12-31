@@ -38,8 +38,9 @@ class StyleRuntimeContractTest < Minitest::Test
     assert_includes head, 'root.classList.add(fromHere || again ? "page-loading" : "page-arriving");'
     assert_includes head, '<link rel="expect" href="#navbar" blocking="render">'
     # the about page's taller band is drawn up to the height of the navbar, and its content stays in place
-    assert_includes navbar_scss, "translate: 0 min(0px, \#{$navbar-height} - 100% + var(--page-scroll, 0px));"
-    assert_includes navbar_scss, "translate: 0 max(0px, 100% + 1px - \#{$navbar-height} - var(--page-scroll, 0px));"
+    # (it gets shorter, as Firefox blurs its toolbar into a band that goes past the top of the page)
+    assert_match(/html\.page-loading &,\n  html\.page-leaving & \{\s*height: \$navbar-height;/, navbar_scss)
+    assert_includes navbar_scss, "height: calc(var(--about-hero-height) - 1px);"
   end
 
   # The back and forward buttons skip the fade-out, so the browser blends those pages.

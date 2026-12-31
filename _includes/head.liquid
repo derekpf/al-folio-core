@@ -182,16 +182,10 @@
     var entry = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
     var again = !!entry && entry.type !== "navigate"; // reloaded, or reached with the back/forward buttons
     root.classList.add(fromHere || again ? "page-loading" : "page-arriving");
-    // how far the page has scrolled, for the about page's band to meet the navbar (see _navbar.scss)
-    var markScroll = function () {
-      root.style.setProperty("--page-scroll", window.scrollY + "px");
-    };
-    window.addEventListener("scroll", markScroll, { passive: true });
     var done = false;
     var reveal = function () {
       if (done) return;
       done = true;
-      window.removeEventListener("scroll", markScroll);
       root.classList.remove("page-loading", "page-arriving");
     };
     // The time limit starts at the first frame and reveals through two more frames, so the
@@ -209,7 +203,6 @@
     var leaving = false;
     var still = window.matchMedia("(prefers-reduced-motion: reduce)");
     var fadeOut = function () {
-      markScroll();
       root.classList.add("page-leaving");
     };
     var fadeThen = function (go) {

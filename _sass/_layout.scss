@@ -14,6 +14,12 @@ html {
 // (below), so the background stays put while the content fades over it.
 html {
   background-color: var(--global-bg-color);
+
+  // On phones a page pulled past its top comes away from the edge of the screen, and shows this plain
+  // colour there, without the hazes. So there it stops at its top.
+  @media (hover: none) and (pointer: coarse) {
+    overscroll-behavior-y: none;
+  }
 }
 
 // The background hazes fade in small steps rather than smoothly, which leaves faint contour lines
@@ -94,9 +100,7 @@ html.transition::before {
 // about page has in its header. It stays hidden while `page-loading` is on, then fades in together...
 [role="main"],
 .about-hero-inner {
-  transition:
-    opacity 0.4s ease,
-    translate 0.4s ease;
+  transition: opacity 0.4s ease;
 }
 
 html.page-loading,

@@ -7,7 +7,6 @@
 // The header's frosted background, on the navbar and on the about page's hero alike: the background
 // hazes carry on behind it, toned down.
 $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
-$header-bg-strong: color-mix(in srgb, var(--global-bg-color) 75%, transparent);
 
 $page-inset: 15px; // of the page's content, from the edges of its container
 
@@ -355,11 +354,11 @@ $page-inset: 15px; // of the page's content, from the edges of its container
 }
 
 /*******************************************************************************
- * About hero (page.leap_hand_cube): a taller band under a transparent navbar,
- * with the navbar's background. As soon as the page scrolls (`.is-scrolled`)
- * the bar has its own, and a more solid one than on the other pages until all
- * of the band is gone (`.is-past-hero`), so that the site's name and the links
- * stay readable over the drawing and the tags that move under them.
+ * About hero (page.leap_hand_cube): a taller band behind the navbar, with the
+ * drawing and the skill tags. It is the navbar's background there. As soon as
+ * the page scrolls (`.is-raised`, see nav-toggle.js) it goes up like a curtain
+ * until only the navbar's height of it shows, as on the other pages, and it
+ * comes down again at the top of the page.
  ******************************************************************************/
 
 $navbar-height: 57px;
@@ -368,37 +367,37 @@ $about-hero-height-lg: 172px; // and two rows
 $about-hero-height-sm: 207px; // and four rows of small ones
 $hero-cube-width: 121px; // of the drawing beside the tags
 $hero-cube-width-sm: 72px; // the least it has on phones
+$hero-raise: 0.3s; // how long the band takes to go up
 
 body.has-about-hero {
-  padding-top: $about-hero-height;
+  --about-hero-height: #{$about-hero-height};
+  padding-top: var(--about-hero-height);
 }
 
 .about-hero {
-  position: absolute;
+  // in place like the navbar, also when the page is pulled past its top
+  position: fixed;
   top: 0;
   left: 0;
   right: 0;
-  height: $about-hero-height;
+  z-index: 1020; // over the page, under the navbar
+  height: var(--about-hero-height);
   border-bottom: 1px solid var(--global-divider-color);
-  background-color: $header-bg;
+  @include frosted;
 
-  // While the page's content is hidden (see _layout.scss) the band is drawn up until only the
-  // navbar's height of it shows, as on the other pages. It slides down as the content fades in, and
-  // back up as it fades out. What the page has scrolled has already moved it up that far.
+  // It is up while the page's content is hidden too (see _layout.scss), and comes down as that fades in.
+  // It gets shorter rather than moving: Firefox blurs its own toolbar into what is past the page's top.
   overflow: clip;
-  transition:
-    translate 0.4s ease,
-    background-color 0.3s ease;
+  transition: height 0.4s ease;
 
+  &.is-raised,
   html.page-loading &,
   html.page-leaving & {
-    translate: 0 min(0px, #{$navbar-height} - 100% + var(--page-scroll, 0px));
+    height: $navbar-height;
   }
 
-  // (the bar has the background if the page has scrolled, and with this one behind it would be more solid)
-  html.page-loading &:has(~ .navbar.is-scrolled),
-  html.page-leaving &:has(~ .navbar.is-scrolled) {
-    background-color: transparent;
+  &.is-raised {
+    transition-duration: $hero-raise;
   }
 
   html.page-leaving & {
@@ -408,44 +407,39 @@ body.has-about-hero {
   @media (prefers-reduced-motion: reduce) {
     transition: none;
   }
-}
 
-// What is in the band keeps its place meanwhile, or it would slide over the navbar: it is moved
-// down as far as the band is up (which is 1px taller, with its border).
-html.page-loading .about-hero-inner,
-html.page-leaving .about-hero-inner {
-  translate: 0 max(0px, 100% + 1px - #{$navbar-height} - var(--page-scroll, 0px));
-}
-
-// Attached to the page like that, the band would come away from the bar when the page is pulled
-// past its top. So it is pinned like the bar while the page is there (see the script). Chrome can
-// also tie an animation to how far the page has scrolled, so there it is always pinned and slides off
-// that far. Safari can too, but sometimes draws the band where it was before the page scrolled, so it
-// is left out by a property only it has. On paper the band stays with the page.
-@media screen {
-  .about-hero.is-pinned {
-    position: fixed;
-  }
-
-  @supports (animation-timeline: scroll()) and (not (hanging-punctuation: first)) {
-    .about-hero {
-      position: fixed;
-      animation: about-hero-scroll linear both;
-      animation-timeline: scroll(root);
-      animation-range: 0px $about-hero-height;
-    }
+  // on paper, and without scripts to raise it, it stays with the page
+  @media print, (scripting: none) {
+    position: absolute;
   }
 }
 
-@keyframes about-hero-scroll {
-  to {
-    transform: translateY(-100%);
+// The band's edge passes over what is in it, and what reaches behind the navbar is gone by the end.
+.about-hero.is-raised .about-hero-inner {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity $hero-raise ease-in,
+    visibility $hero-raise;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
+}
+
+// The reading progress line belongs to the navbar's edge, so it is only there once the band is up.
+.about-hero ~ progress {
+  transition: opacity 0.2s ease $hero-raise;
+}
+
+.about-hero:not(.is-raised) ~ progress {
+  opacity: 0;
+  transition: none;
 }
 
 .about-hero-inner {
   position: relative;
-  height: 100%;
+  height: calc(var(--about-hero-height) - 1px); // all of the band's, up or down, without its border
 }
 
 .hand-cube-canvas {
@@ -545,47 +539,25 @@ html.page-leaving .about-hero-inner {
 }
 
 .navbar.navbar-over-hero {
+  // Let clicks through to the canvas everywhere except the nav controls.
+  pointer-events: none;
+
+  .navbar-brand,
+  .navbar-toggler,
+  .navbar-nav,
+  .navbar-collapse.show {
+    pointer-events: auto;
+  }
+
+  // the band behind it has the background
   &::before {
-    transition:
-      opacity 0.2s ease,
-      background-color 0.3s ease;
-  }
-
-  &.is-scrolled:not(.is-past-hero)::before {
-    background-color: $header-bg-strong;
-  }
-
-  // but the same as on the other pages while the band is drawn up behind it, without its content
-  html.page-loading &.is-scrolled::before,
-  html.page-leaving &.is-scrolled::before {
-    background-color: $header-bg;
-  }
-
-  &:not(.is-scrolled) {
-    // Let clicks through to the canvas everywhere except the nav controls.
-    pointer-events: none;
-
-    &::before {
-      opacity: 0;
-    }
-
-    .navbar-brand,
-    .navbar-toggler,
-    .navbar-nav,
-    .navbar-collapse.show {
-      pointer-events: auto;
-    }
+    display: none;
   }
 }
 
 @media (min-width: 992px) {
   body.has-about-hero {
-    padding-top: $about-hero-height-lg;
-  }
-
-  .about-hero {
-    height: $about-hero-height-lg;
-    animation-range: 0px $about-hero-height-lg;
+    --about-hero-height: #{$about-hero-height-lg};
   }
 
   .hero-skills {
@@ -595,12 +567,7 @@ html.page-leaving .about-hero-inner {
 
 @media (max-width: 575.98px) {
   body.has-about-hero {
-    padding-top: $about-hero-height-sm;
-  }
-
-  .about-hero {
-    height: $about-hero-height-sm;
-    animation-range: 0px $about-hero-height-sm;
+    --about-hero-height: #{$about-hero-height-sm};
   }
 
   .hand-cube-canvas:has(~ .hero-skills) {

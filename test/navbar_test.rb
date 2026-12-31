@@ -47,18 +47,33 @@ class NavbarTest < Minitest::Test
     assert_includes script, 'window.matchMedia("(min-width: 576px)").addEventListener("change"'
   end
 
-  def test_bar_is_frosted_as_soon_as_the_about_page_scrolls
+  def test_about_band_goes_up_like_a_curtain_when_the_page_scrolls
     styles = ROOT.join("_sass/_navbar.scss").read
-    script = ROOT.join("assets/js/hand-cube.js").read
+    script = ROOT.join("assets/js/nav-toggle.js").read
+    band = styles[/^\.about-hero \{.*?^\}/m]
 
-    # on a layer of its own, or the menu in the bar could not blur what is behind it
     assert_match(/^\.navbar \{[^}]*&::before \{[^}]*@include frosted;/m, styles)
-    assert_match(/&:not\(\.is-scrolled\) \{[^}]*&::before \{\s*opacity: 0;/m, styles)
-    assert_match(/&\.is-scrolled:not\(\.is-past-hero\)::before \{\s*background-color: \$header-bg-strong;/, styles)
-    assert_includes script, "const scrolled = window.scrollY > 0;"
-    assert_includes script, 'nav.classList.toggle("is-scrolled", scrolled);'
-    # Safari draws the scroll-driven band in the wrong place
-    assert_includes styles, "@supports (animation-timeline: scroll()) and (not (hanging-punctuation: first)) {"
-    assert_includes script, 'hero.classList.toggle("is-pinned", !scrolled);'
+    # in place while the page is pulled past its top, over the page, and the background of the bar
+    assert_match(/position: fixed;.*z-index: 1020;.*@include frosted;/m, band)
+    assert_match(/&\.is-raised,\n  html\.page-loading &,\n  html\.page-leaving & \{\s*height: \$navbar-height;/, band)
+    assert_match(/^\.navbar\.navbar-over-hero \{.*?&::before \{\s*display: none;/m, styles)
+    # raised by a script that does not depend on the drawing's, which loads three.js
+    assert_includes script, 'aboutBand.classList.toggle("is-raised", window.scrollY > 0)'
+    refute_includes styles, "animation-timeline"
+  end
+
+  def test_progress_line_stays_with_the_bar
+    styles = ROOT.join("_sass/_navbar.scss").read
+    script = ROOT.join("assets/js/progress-bar.js").read
+
+    assert_match(/^\.about-hero:not\(\.is-raised\) ~ progress \{\s*opacity: 0;/, styles)
+    assert_includes script, "progressBar.style.top = `${navbarHeight}px`;"
+    refute_includes script, 'getElementById("about-hero")'
+  end
+
+  def test_phones_do_not_pull_the_page_past_its_top
+    layout = ROOT.join("_sass/_layout.scss").read
+
+    assert_match(/@media \(hover: none\) and \(pointer: coarse\) \{\s*overscroll-behavior-y: none;/, layout)
   end
 end
