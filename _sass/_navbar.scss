@@ -7,14 +7,31 @@
 // The header's frosted background, on the navbar and on the about page's hero alike: the background
 // hazes carry on behind it, toned down.
 $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
+$header-bg-strong: color-mix(in srgb, var(--global-bg-color) 75%, transparent);
 
-.navbar {
-  box-shadow: none;
-  border-bottom: 1px solid var(--global-divider-color);
+$page-inset: 15px; // of the page's content, from the edges of its container
+
+@mixin frosted {
   background-color: $header-bg;
   // keeps content scrolling under it quiet
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
+}
+
+.navbar {
+  box-shadow: none;
+  border-bottom: 1px solid transparent; // the line is drawn below
+
+  // The background is on a layer of its own, or the menu that hangs from the bar on phones could not
+  // blur what is behind it.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1px;
+    z-index: -1;
+    border-bottom: 1px solid var(--global-divider-color);
+    @include frosted;
+  }
 
   .navbar-collapse-main {
     justify-content: flex-end;
@@ -26,28 +43,57 @@ $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
   }
 }
 
+// On phones the links are in a menu that hangs from the bar at the right, as wide as the links are.
+// It comes down like a curtain: its bottom edge moves, and the links stay where they are.
 @media (max-width: 575.98px) {
   .navbar {
+    // in line with the page's content
+    padding-left: $page-inset;
+    padding-right: $page-inset;
+
     .navbar-toggler-main {
       margin-left: auto;
+      margin-right: -0.75rem; // the icon ends at the edge, not the space around it
     }
 
     .navbar-collapse-main {
-      text-align: left;
+      position: absolute;
+      top: 100%;
+      right: $page-inset;
+      width: auto;
+      display: grid;
+      grid-template-rows: 0fr;
+      align-items: stretch;
+      overflow: clip;
+      visibility: hidden;
+      border: 1px solid var(--global-divider-color);
+      border-radius: 0 0 0.25rem 0.25rem;
+      @include frosted;
+      // it goes up faster, to be gone when a link in it brings the next page
+      transition:
+        grid-template-rows 0.2s ease,
+        visibility 0.2s;
+
+      &.show {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition-duration: 0.3s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
     }
 
     .navbar-menu-list {
-      margin-left: 0;
-      align-items: flex-start;
-      width: 100%;
+      min-height: 0;
+      padding: 0 0.9rem;
     }
 
-    // `align-items: flex-start` above makes every nav item shrink to the width
-    // of its own label, so the dropdown's `width: 100%` would otherwise resolve
-    // against the toggle link rather than the menu. Stretch the item that owns
-    // a dropdown so the open menu spans the collapsed navbar.
-    .navbar-menu-list > .nav-item.dropdown {
-      width: 100%;
+    // spread over the width of the links
+    .navbar-social-links {
+      justify-content: space-between;
+      gap: 0.5rem;
     }
 
     .dropdown-menu {
@@ -55,13 +101,13 @@ $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
       width: 100%;
       min-width: 100%;
       margin-top: 0;
-      text-align: left;
+      text-align: right;
       box-shadow: none;
     }
 
     .dropdown-item {
       white-space: normal;
-      text-align: left;
+      text-align: right;
     }
   }
 }
@@ -222,6 +268,11 @@ $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
   .navbar {
     padding-left: 0;
     padding-right: 0;
+
+    // the links are at the other end, and in the narrowest windows they need the room to stay beside it
+    .navbar-brand {
+      margin-right: 0;
+    }
   }
 
   // the last icon ends at the page's content edge
@@ -305,15 +356,18 @@ $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
 
 /*******************************************************************************
  * About hero (page.leap_hand_cube): a taller band under a transparent navbar,
- * with the navbar's background. Once the band has scrolled under the navbar,
- * `.is-past-hero` hands the background and border over to the bar, so the
- * header looks the same throughout.
+ * with the navbar's background. As soon as the page scrolls (`.is-scrolled`)
+ * the bar has its own, and a more solid one than on the other pages until all
+ * of the band is gone (`.is-past-hero`), so that the site's name and the links
+ * stay readable over the drawing and the tags that move under them.
  ******************************************************************************/
 
 $navbar-height: 57px;
 $about-hero-height: 216px; // the navbar and three rows of skill tags
 $about-hero-height-lg: 172px; // and two rows
-$about-hero-height-sm: 210px;
+$about-hero-height-sm: 207px; // and four rows of small ones
+$hero-cube-width: 121px; // of the drawing beside the tags
+$hero-cube-width-sm: 72px; // the least it has on phones
 
 body.has-about-hero {
   padding-top: $about-hero-height;
@@ -328,24 +382,27 @@ body.has-about-hero {
   border-bottom: 1px solid var(--global-divider-color);
   background-color: $header-bg;
 
-  // the bar has the background now, and on top of this one it would look more solid
-  &:has(~ .navbar.is-past-hero) {
-    background-color: transparent;
-  }
-
   // While the page's content is hidden (see _layout.scss) the band is drawn up until only the
   // navbar's height of it shows, as on the other pages. It slides down as the content fades in, and
   // back up as it fades out. What the page has scrolled has already moved it up that far.
   overflow: clip;
-  transition: translate 0.4s ease;
+  transition:
+    translate 0.4s ease,
+    background-color 0.3s ease;
 
   html.page-loading &,
   html.page-leaving & {
     translate: 0 min(0px, #{$navbar-height} - 100% + var(--page-scroll, 0px));
   }
 
+  // (the bar has the background if the page has scrolled, and with this one behind it would be more solid)
+  html.page-loading &:has(~ .navbar.is-scrolled),
+  html.page-leaving &:has(~ .navbar.is-scrolled) {
+    background-color: transparent;
+  }
+
   html.page-leaving & {
-    transition-duration: 0.2s;
+    transition-duration: var(--page-fade-out, 0.2s);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -361,10 +418,16 @@ html.page-leaving .about-hero-inner {
 }
 
 // Attached to the page like that, the band would come away from the bar when the page is pulled
-// past its top. So it is pinned like the bar instead, and slides off as far as the page has
-// scrolled, in browsers that can tie an animation to that. On paper it stays with the page.
+// past its top. So it is pinned like the bar while the page is there (see the script). Chrome can
+// also tie an animation to how far the page has scrolled, so there it is always pinned and slides off
+// that far. Safari can too, but sometimes draws the band where it was before the page scrolled, so it
+// is left out by a property only it has. On paper the band stays with the page.
 @media screen {
-  @supports (animation-timeline: scroll()) {
+  .about-hero.is-pinned {
+    position: fixed;
+  }
+
+  @supports (animation-timeline: scroll()) and (not (hanging-punctuation: first)) {
     .about-hero {
       position: fixed;
       animation: about-hero-scroll linear both;
@@ -398,6 +461,13 @@ html.page-leaving .about-hero-inner {
 
   &.is-ready {
     opacity: 1;
+  }
+
+  // Beside the skill tags the drawing starts at the page's left edge (see fitCamera in the script).
+  // The canvas has room around it for what moves past its edges, partly behind the tags.
+  &:has(~ .hero-skills) {
+    left: $page-inset - 12px;
+    width: 12px + $hero-cube-width + 60px;
   }
 }
 
@@ -434,27 +504,31 @@ html.page-leaving .about-hero-inner {
 }
 
 // Skill tags in level rows under the section links, in the same pill style as the hint.
-// The box ends at the page's content edge (inside the container's 15px padding), like the
-// nav icons and the profile picture, and the rows are flush to that edge. It is just wide enough
-// for the tags to make three rows, or two on large screens (below), so update it if they change.
-// The script fits the drawing in beside them, and hides them where there is no room for it.
+// The box ends at the page's content edge, like the nav icons and the profile picture, and the rows
+// are flush to that edge. It is just wide enough for the tags to make three rows, or two on large
+// screens and four on phones (below), so update it if they change. Where there is less room beside
+// the drawing, the tags that would be in one more row are left out.
 .hero-skills {
+  --tag-font: 0.78rem;
+  --tag-padding-y: 0.2rem;
+  --tag-gap-y: 1.1rem;
+  --tag-rows: 3; // at most
+  --cube-rows: 2; // how many of them the drawing is as tall as (see fitCamera in the script)
   position: absolute;
   top: 4.45rem;
-  right: 15px;
-  width: 29rem;
+  right: $page-inset;
+  width: min(29rem, 100% - 2 * #{$page-inset} - #{$hero-cube-width} - 0.75rem);
+  // (and a little over, but less than a gap)
+  max-height: calc(var(--tag-rows) * (1.5 * var(--tag-font) + 2 * var(--tag-padding-y) + 2px + var(--tag-gap-y)) - var(--tag-gap-y) + 0.2rem);
+  overflow: clip;
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 1.1rem 0.55rem;
+  gap: var(--tag-gap-y) 0.55rem;
   pointer-events: none;
-
-  &[hidden] {
-    display: none;
-  }
 }
 
 // The keyword pill: the about page's skill tags and the keywords beside project titles
@@ -471,23 +545,35 @@ html.page-leaving .about-hero-inner {
 }
 
 .navbar.navbar-over-hero {
-  &:not(.is-past-hero) {
-    background-color: transparent;
-    -webkit-backdrop-filter: none; // or it would blur the drawing
-    backdrop-filter: none;
-    border-bottom-color: transparent;
+  &::before {
+    transition:
+      opacity 0.2s ease,
+      background-color 0.3s ease;
+  }
+
+  &.is-scrolled:not(.is-past-hero)::before {
+    background-color: $header-bg-strong;
+  }
+
+  // but the same as on the other pages while the band is drawn up behind it, without its content
+  html.page-loading &.is-scrolled::before,
+  html.page-leaving &.is-scrolled::before {
+    background-color: $header-bg;
+  }
+
+  &:not(.is-scrolled) {
     // Let clicks through to the canvas everywhere except the nav controls.
     pointer-events: none;
+
+    &::before {
+      opacity: 0;
+    }
 
     .navbar-brand,
     .navbar-toggler,
     .navbar-nav,
     .navbar-collapse.show {
       pointer-events: auto;
-    }
-
-    .navbar-collapse.show {
-      background-color: var(--global-bg-color);
     }
   }
 }
@@ -517,9 +603,24 @@ html.page-leaving .about-hero-inner {
     animation-range: 0px $about-hero-height-sm;
   }
 
-  // the drawing fills the narrow band, so there is no room beside it
-  .hand-cube-hint,
+  .hand-cube-canvas:has(~ .hero-skills) {
+    width: calc(100% - #{$page-inset - 12px});
+  }
+
+  // Four rows of tags the size of the hint. The drawing has the rest of the width, and is as tall as
+  // the rows if there is enough of it.
   .hero-skills {
-    display: none;
+    --tag-font: 0.65rem;
+    --tag-padding-y: 0.1rem;
+    --tag-gap-y: 0.5rem;
+    --tag-rows: 4;
+    --cube-rows: 4;
+    width: min(15.75rem, 100% - 2 * #{$page-inset} - #{$hero-cube-width-sm} - 0.6rem);
+    column-gap: 0.25rem;
+
+    .hero-skill {
+      padding: var(--tag-padding-y) 0.35rem;
+      font-size: var(--tag-font);
+    }
   }
 }

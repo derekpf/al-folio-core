@@ -138,12 +138,20 @@ class AboutLayoutTest < Minitest::Test
     styles = ROOT.join("_sass/_navbar.scss").read
     script = ROOT.join("assets/js/hand-cube.js").read
 
-    # the script hides the tags where they do not fit, which `display: flex` would override
-    assert_match(/\.hero-skills \{.*?&\[hidden\] \{\s*display: none;/m, styles)
+    # tags without room beside the drawing are left out, and the script skips them
+    assert_match(/^\.hero-skills \{.*?max-height: [^;]*;\s*overflow: clip;/m, styles)
     assert_includes script, "const rows = tagRows();"
+    # the styles place it, so it is right whichever comes first when a phone turns: the new layout or the resize event
+    assert_match(/&:has\(~ \.hero-skills\) \{\s*left: \$page-inset - 12px;/, styles)
+    refute_includes script, "canvas.style.left"
+    assert_includes script, "resized.observe(canvas);"
     assert_includes script, "resized.observe(skills);"
-    # it starts at the page's left edge, and ends halfway between the tags and the band's border
-    assert_includes script, "const bottom = (rows.bottom + hgt) / 2;"
+    # it starts at the page's left edge, and is as tall as two rows and half the space under the last one,
+    # or on phones as all four, if there is enough width beside the tags
+    assert_match(/^\.hero-skills \{.*?--cube-rows: 2;/m, styles)
+    assert_match(/^  \.hero-skills \{\s*--tag-font: 0\.65rem;.*?--tag-rows: 4;\s*--cube-rows: 4;/m, styles)
+    assert_includes script, "let bottom = last.bottom + (hgt - rows.at(-1).bottom) / 2;"
+    assert_includes script, "perPx = (body.right - body.left) / room;"
     assert_includes script, "from = { x: body.left, y: body.bottom };"
     assert_includes script, "to = { x: BLEED, y: bottom };"
     # the hint is just above the top of it
