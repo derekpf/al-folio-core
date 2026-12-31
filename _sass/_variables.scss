@@ -48,5 +48,19 @@ $back-to-top-diameter: 40px;
 $back-to-top-height: $back-to-top-diameter;
 $back-to-top-width: $back-to-top-diameter;
 
+// About page: the gap above and below the subtitle, as seen from the letters. The one between the
+// text and the profile picture is a multiple of it. A line of the text leaves $about-line-inset of
+// it above its letters.
+$about-gap: 2.875rem !default;
+$about-line-inset: 0.375rem !default;
+
+// Lists of experience, projects and publications: the width of the column of pictures (or dates)
+// and of the column of boxes next to it, whatever the width of the page. Both are narrower only
+// where the page would not have $list-year-space left at the right of the boxes, which is the width
+// of a year (72px) and a gap before it.
+$list-side-column: 155px !default;
+$list-main-column: 620px !default;
+$list-year-space: 105px !default;
+
 // Max width default
 $max-content-width: 930px !default;

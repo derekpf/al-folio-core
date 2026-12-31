@@ -2,6 +2,7 @@
  * Utility styles: Code, forms, animations, modals, etc.
  ******************************************************************************/
 
+@use "sass:math";
 @use "variables" as v;
 
 .description-border {
@@ -126,6 +127,24 @@ img:focus-visible,
 .row > .date-column + [class*='col-'],
 .row > .experience-location-column + .experience-details {
   padding-left: 5.625px;
+}
+
+// The columns of these lists keep their width when the page's changes
+@mixin list-column($width) {
+  $share: math.div($width, v.$list-side-column + v.$list-main-column);
+  $fit: min(#{$width}, (100% - #{v.$list-year-space}) * #{$share});
+  flex: 0 0 $fit;
+  max-width: $fit;
+}
+
+@media (min-width: 576px) {
+  .row > .abbr {
+    @include list-column(v.$list-side-column);
+  }
+
+  .row > .abbr + .col-sm-8 {
+    @include list-column(v.$list-main-column);
+  }
 }
 
 @media (max-width: 575.98px) {

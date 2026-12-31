@@ -16,7 +16,7 @@ Liquid::Template.register_tag("social_links", ProjectHighlightsSocialLinksTag)
 # Exercise the about layout and project-highlights include together in a minimal Jekyll site.
 # This keeps the contract covered without coupling the core gem to the starter's full fixture.
 class ProjectHighlightsTest < Minitest::Test
-  def render_page(project_highlights: :omitted, heading: nil)
+  def render_page(project_highlights: :omitted, heading: nil, subtitle: nil)
     Dir.mktmpdir("al-folio-project-highlights-") do |source|
       destination = File.join(source, "_site")
       FileUtils.mkdir_p(File.join(source, "_layouts"))
@@ -50,13 +50,14 @@ class ProjectHighlightsTest < Minitest::Test
 
       flag = "project_highlights: #{project_highlights}\n" unless project_highlights == :omitted
       heading_line = "heading: \"#{heading}\"\n" if heading
+      subtitle_line = "subtitle: #{subtitle.to_json}\n" if subtitle
       File.write(File.join(source, "index.md"), <<~MARKDOWN)
         ---
         layout: about
         title: About
         permalink: /
         selected_papers: true
-        #{flag}#{heading_line}---
+        #{flag}#{heading_line}#{subtitle_line}---
         Biography.
       MARKDOWN
 
@@ -146,6 +147,15 @@ class ProjectHighlightsTest < Minitest::Test
 
     assert_match(%r{<h1 class="post-title">\s*Ada Lovelace\s*</h1>}, default)
     assert_match(%r{<h1 class="post-title">\s*Hi there! I’m Ada\.\s*</h1>}, greeting)
+  end
+
+  def test_subtitle_is_markdown
+    lines = render_page(subtitle: "**Engineer • Acme**\n*M.S. • CMU*\n")
+    inline = render_page(subtitle: "<strong>Engineer</strong><br>*M.S. • CMU*")
+
+    assert_match(%r{<p class="desc"><strong>Engineer • Acme</strong><br />\s*<em>M\.S\. • CMU</em></p>}, lines)
+    assert_match(%r{<p class="desc"><strong>Engineer</strong><br ?/?><em>M\.S\. • CMU</em></p>}, inline)
+    assert_includes render_page, '<p class="desc"></p>'
   end
 
   def test_absent_or_false_project_highlights_hides_the_section

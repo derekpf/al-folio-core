@@ -2,6 +2,8 @@
  * Blog post and listing styles
  ******************************************************************************/
 
+@use "variables" as v;
+
 .header-bar {
   border-bottom: 1px solid var(--global-divider-color);
   text-align: center;
@@ -257,43 +259,52 @@ body.non-home-page .post-title {
   margin-bottom: 2rem;
 }
 
+// Trims off the space that lines of text leave around their letters, which grows with their size:
+// above a block's first line (`start`), below its last (`end`), or `both`.
+@mixin trim-letters($side) {
+  @supports (text-box: trim-both cap alphabetic) {
+    text-box: trim-#{$side} cap alphabetic;
+  }
+
+  // about as much, in browsers without text-box
+  @supports not (text-box: trim-both cap alphabetic) {
+    @if $side != end {
+      &::before {
+        content: "";
+        display: table;
+        margin-bottom: calc((1cap - 1lh) / 2);
+      }
+    }
+
+    @if $side != start {
+      &::after {
+        content: "";
+        display: table;
+        margin-top: calc((1cap - 1lh) / 2);
+      }
+    }
+  }
+}
+
 body:not(.non-home-page) {
-  // no bolder than the text below it
   .post-title,
   .post-title .font-weight-bold {
-    font-weight: 300;
+    font-weight: 400;
   }
 
   .post-title {
-    margin-bottom: 1.25rem;
+    @include trim-letters(end);
+    margin-bottom: v.$about-gap - v.$about-line-inset;
   }
 
-  // as bold as an experience entry's role title, and a step bolder where the page marks it strong
+  // only the size is set here: bold and italics are up to the page's `subtitle`
   .desc {
-    font-weight: 500;
     font-size: 1.2rem;
+    @include trim-letters(both);
+    padding-top: v.$about-line-inset; // level with the top of the profile picture
+    margin-bottom: v.$about-gap - v.$about-line-inset;
   }
 
-  .desc strong {
-    font-weight: 700;
-  }
-
-  // The top of the letters on its first line sits 0.375rem down, level with the top of the profile
-  // picture, whatever the font and its size: the space above the letters is trimmed off and
-  // replaced. Browsers without text-box shift the line by about as much instead.
-  @supports (text-box: trim-start cap alphabetic) {
-    .desc {
-      text-box: trim-start cap alphabetic;
-      padding-top: 0.375rem;
-    }
-  }
-
-  @supports not (text-box: trim-start cap alphabetic) {
-    .desc {
-      position: relative;
-      top: calc(0.375rem - (1lh - 1cap) / 2);
-    }
-  }
 }
 
 .about-section {

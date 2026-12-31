@@ -4,10 +4,6 @@
 
 @use "variables" as v;
 
-// The one right edge shared by the nav icons, the about page's skill tags and its profile
-// picture: this far inside the page's content edge.
-$header-edge-inset: 1.5rem;
-
 // The header's frosted background, on the navbar and on the about page's hero alike: the background
 // hazes carry on behind it, toned down.
 $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
@@ -222,16 +218,17 @@ $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
 }
 
 @media (min-width: 576px) {
-  // the last icon ends at the shared header edge
-  .navbar.navbar-light .navbar-social-links {
-    margin-left: 0.5rem;
-    margin-right: $header-edge-inset;
-    padding: 0;
+  // the bar's content is as wide as the page's: the container has the same padding on both
+  .navbar {
+    padding-left: 0;
+    padding-right: 0;
   }
 
-  // the about page's profile picture ends at the same edge
-  .post-header > .profile.float-right {
-    margin-right: $header-edge-inset;
+  // the last icon ends at the page's content edge
+  .navbar.navbar-light .navbar-social-links {
+    margin-left: 0.5rem;
+    margin-right: 0;
+    padding: 0;
   }
 }
 
@@ -313,7 +310,8 @@ $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
  * header looks the same throughout.
  ******************************************************************************/
 
-$about-hero-height: 260px;
+$about-hero-height: 216px; // the navbar and three rows of skill tags
+$about-hero-height-lg: 172px; // and two rows
 $about-hero-height-sm: 210px;
 
 body.has-about-hero {
@@ -376,20 +374,23 @@ body.has-about-hero {
   }
 }
 
-// Small pill centred above the cube (the script places it), faded out while the cube turns
-// and while a preview arrow shows in its place.
+// Small see-through pill just above the drawing (the script places it), faded out while the cube
+// turns and while a preview arrow shows.
 .hand-cube-hint {
   position: absolute;
   top: 0;
   left: 0;
-  transform: translate(-50%, calc(-100% - 0.45rem));
+  transform: translate(-50%, calc(-100% - 1px)); // just clear of the drawing
   margin: 0;
-  padding: 0.2rem 0.7rem;
+  padding: 0 0.35rem;
   border: 1px solid var(--global-divider-color);
   border-radius: 999px;
-  background-color: var(--global-bg-color);
-  color: var(--global-text-color-light);
-  font-size: 0.78rem;
+  background-color: color-mix(in srgb, var(--global-bg-color) 55%, transparent);
+  // softens the cube's lines behind the text
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  color: var(--global-text-color-light); // as on the skill tags
+  font-size: 0.65rem;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
@@ -406,24 +407,27 @@ body.has-about-hero {
 }
 
 // Skill tags in level rows under the section links, in the same pill style as the hint.
-// The box ends at the shared header edge (inside the container's 15px padding), like the
-// nav icons and the profile picture, and the rows are flush to that edge. Its width matches
-// the space under the links, so update it if the links change.
+// The box ends at the page's content edge (inside the container's 15px padding), like the
+// nav icons and the profile picture, and the rows are flush to that edge. It is just wide enough
+// for the tags to make three rows, or two on large screens (below), so update it if they change.
+// The script fits the drawing in beside them, and hides them where there is no room for it.
 .hero-skills {
   position: absolute;
-  top: 3.7rem;
-  right: calc(15px + #{$header-edge-inset});
-  bottom: 1rem;
-  width: 27rem;
+  top: 4.45rem;
+  right: 15px;
+  width: 29rem;
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  align-content: space-evenly;
-  gap: 0.35rem 0.55rem;
+  gap: 1.1rem 0.55rem;
   pointer-events: none;
+
+  &[hidden] {
+    display: none;
+  }
 }
 
 // The keyword pill: the about page's skill tags and the keywords beside project titles
@@ -458,6 +462,21 @@ body.has-about-hero {
     .navbar-collapse.show {
       background-color: var(--global-bg-color);
     }
+  }
+}
+
+@media (min-width: 992px) {
+  body.has-about-hero {
+    padding-top: $about-hero-height-lg;
+  }
+
+  .about-hero {
+    height: $about-hero-height-lg;
+    animation-range: 0px $about-hero-height-lg;
+  }
+
+  .hero-skills {
+    width: 42.5rem;
   }
 }
 

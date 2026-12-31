@@ -122,6 +122,17 @@ class DescriptionBorderTest < Minitest::Test
     assert_includes styles, "padding-left: 5.625px;"
   end
 
+  def test_list_columns_keep_their_width_when_the_page_width_changes
+    variables = ROOT.join("_sass/_variables.scss").read
+    styles = ROOT.join("_sass/_utilities.scss").read
+
+    assert_includes variables, "$list-side-column: 155px !default;"
+    assert_includes variables, "$list-main-column: 620px !default;"
+    assert_includes variables, "$list-year-space: 105px !default;"
+    assert_match(/\.row > \.abbr \{\s*@include list-column\(v\.\$list-side-column\);/, styles)
+    assert_match(/\.row > \.abbr \+ \.col-sm-8 \{\s*@include list-column\(v\.\$list-main-column\);/, styles)
+  end
+
   def test_stacked_paired_columns_restore_symmetric_outer_padding
     styles = ROOT.join("_sass/_utilities.scss").read
 

@@ -109,9 +109,14 @@ class AboutLayoutTest < Minitest::Test
     blog_styles = ROOT.join("_sass/_blog.scss").read
 
     assert_includes blog_styles, "body:not(.non-home-page)"
-    assert_includes blog_styles, ".post-title,\n  .post-title .font-weight-bold {\n    font-weight: 300;\n  }"
-    assert_includes blog_styles, "  .post-title {\n    margin-bottom: 1.25rem;\n  }"
-    assert_includes blog_styles, ".desc {\n    font-weight: 500;\n    font-size: 1.2rem;\n  }"
+    assert_includes blog_styles, ".post-title,\n  .post-title .font-weight-bold {\n    font-weight: 400;\n  }"
+    # the gaps above and below the subtitle share one size, measured from the letters
+    assert_includes blog_styles, "  .post-title {\n    @include trim-letters(end);\n    margin-bottom: v.$about-gap - v.$about-line-inset;\n  }"
+    assert_match(/  \.desc \{[^}]*@include trim-letters\(both\);[^}]*margin-bottom: v\.\$about-gap - v\.\$about-line-inset;/m, blog_styles)
+    # the page's Markdown decides on bold and italics
+    assert_includes blog_styles, "  .desc {\n    font-size: 1.2rem;"
+    refute_match(/\.desc (strong|em)\b/, blog_styles)
+    refute_match(/\.desc \{[^}]*font-(weight|style)/, blog_styles)
   end
 
   def test_about_section_headings_use_the_section_link_color_animation
@@ -129,14 +134,30 @@ class AboutLayoutTest < Minitest::Test
     assert_includes layout, '<a href="{{ \'/experience/\' | relative_url }}" style="color: inherit"><strong>previous role</strong></a>'
   end
 
+  def test_hero_drawing_is_placed_beside_the_skill_tags
+    styles = ROOT.join("_sass/_navbar.scss").read
+    script = ROOT.join("assets/js/hand-cube.js").read
+
+    # the script hides the tags where they do not fit, which `display: flex` would override
+    assert_match(/\.hero-skills \{.*?&\[hidden\] \{\s*display: none;/m, styles)
+    assert_includes script, "const rows = tagRows();"
+    assert_includes script, "resized.observe(skills);"
+    # it starts at the page's left edge, and ends halfway between the tags and the band's border
+    assert_includes script, "const bottom = (rows.bottom + hgt) / 2;"
+    assert_includes script, "from = { x: body.left, y: body.bottom };"
+    assert_includes script, "to = { x: BLEED, y: bottom };"
+    # the hint is just above the top of it
+    assert_includes styles, "transform: translate(-50%, calc(-100% - 1px));"
+    assert_includes script, "(camera.top - body.top) / perPx}px`;"
+  end
+
   def test_right_profile_lines_up_with_the_subtitle
     styles = ROOT.join("_sass/_components.scss").read
 
-    assert_match(/\.profile\.float-right\s*\{\s*margin-left:\s*60px;\s*(?:\/\/[^\n]*\n\s*)?margin-top:\s*0\.375rem;/, styles)
+    assert_match(/\.profile\.float-right \{\s*margin-left: 1\.5 \* v\.\$about-gap;\s*margin-top: v\.\$about-line-inset;/, styles)
 
     # the subtitle's letters are held at that same height, whatever their font and size
     blog_styles = ROOT.join("_sass/_blog.scss").read
-    assert_includes blog_styles, "text-box: trim-start cap alphabetic;\n      padding-top: 0.375rem;"
-    assert_includes blog_styles, "top: calc(0.375rem - (1lh - 1cap) / 2);"
+    assert_match(/  \.desc \{[^}]*@include trim-letters\(both\);[^}]*padding-top: v\.\$about-line-inset;/m, blog_styles)
   end
 end

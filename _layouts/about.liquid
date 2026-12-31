@@ -35,7 +35,8 @@ layout: default
         {% endif %}
       </div>
     {% endif %}
-    <p class="desc">{{ page.subtitle }}</p>
+    {% comment %} Markdown, with each line of it on a line of its own {% endcomment %}
+    <p class="desc">{{ page.subtitle | strip | newline_to_br | markdownify | remove: '<p>' | remove: '</p>' | strip }}</p>
   </header>
 
   <article>
