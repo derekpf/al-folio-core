@@ -16,7 +16,7 @@ Liquid::Template.register_tag("social_links", ProjectHighlightsSocialLinksTag)
 # Exercise the about layout and project-highlights include together in a minimal Jekyll site.
 # This keeps the contract covered without coupling the core gem to the starter's full fixture.
 class ProjectHighlightsTest < Minitest::Test
-  def render_page(project_highlights: :omitted)
+  def render_page(project_highlights: :omitted, heading: nil)
     Dir.mktmpdir("al-folio-project-highlights-") do |source|
       destination = File.join(source, "_site")
       FileUtils.mkdir_p(File.join(source, "_layouts"))
@@ -33,6 +33,8 @@ class ProjectHighlightsTest < Minitest::Test
             output: false
         baseurl: /al-folio
         url: https://example.com
+        title: Ada Lovelace
+        first_name: Ada
       YAML
       File.write(File.join(source, "_layouts", "default.liquid"), "<!doctype html><body>{{ content }}</body>\n")
       File.write(File.join(source, "_includes", "figure.liquid"), <<~LIQUID)
@@ -47,13 +49,14 @@ class ProjectHighlightsTest < Minitest::Test
       write_project(source, "epsilon", "Epsilon Project", "epsilon tagline", "2024-05-01", true, "assets/img/epsilon.png")
 
       flag = "project_highlights: #{project_highlights}\n" unless project_highlights == :omitted
+      heading_line = "heading: \"#{heading}\"\n" if heading
       File.write(File.join(source, "index.md"), <<~MARKDOWN)
         ---
         layout: about
         title: About
         permalink: /
         selected_papers: true
-        #{flag}---
+        #{flag}#{heading_line}---
         Biography.
       MARKDOWN
 
@@ -86,7 +89,7 @@ class ProjectHighlightsTest < Minitest::Test
     html = render_page(project_highlights: true)
 
     assert_match(
-      %r{<h2 class="about-section-heading">\s*<a href="/al-folio/projects/" style="color: inherit"><strong>project highlights</strong></a>\s*</h2>},
+      %r{<h2 class="about-section-heading">\s*<a href="/al-folio/projects/" style="color: inherit"><strong>highlighted projects</strong></a>\s*</h2>},
       html
     )
     # newest first, chosen by date alone (the old `highlight` flag no longer decides)
@@ -137,11 +140,19 @@ class ProjectHighlightsTest < Minitest::Test
     assert_operator html.index("Gamma Project"), :<, html.index("selected publication")
   end
 
+  def test_heading_greets_with_the_first_name_from_the_config
+    default = render_page
+    greeting = render_page(heading: "Hi there! I'm [first_name].")
+
+    assert_match(%r{<h1 class="post-title">\s*Ada Lovelace\s*</h1>}, default)
+    assert_match(%r{<h1 class="post-title">\s*Hi there! I’m Ada\.\s*</h1>}, greeting)
+  end
+
   def test_absent_or_false_project_highlights_hides_the_section
     [:omitted, false].each do |flag|
       html = render_page(project_highlights: flag)
 
-      refute_includes html, "project highlights"
+      refute_includes html, "highlighted projects"
       refute_includes html, "Delta Project"
       assert_includes html, "selected publication"
     end

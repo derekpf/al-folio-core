@@ -258,14 +258,41 @@ body.non-home-page .post-title {
 }
 
 body:not(.non-home-page) {
+  // no bolder than the text below it
   .post-title,
   .post-title .font-weight-bold {
-    font-weight: 400;
+    font-weight: 300;
   }
 
+  .post-title {
+    margin-bottom: 1.25rem;
+  }
+
+  // as bold as an experience entry's role title, and a step bolder where the page marks it strong
   .desc {
-    font-weight: 300;
+    font-weight: 500;
     font-size: 1.2rem;
+  }
+
+  .desc strong {
+    font-weight: 700;
+  }
+
+  // The top of the letters on its first line sits 0.375rem down, level with the top of the profile
+  // picture, whatever the font and its size: the space above the letters is trimmed off and
+  // replaced. Browsers without text-box shift the line by about as much instead.
+  @supports (text-box: trim-start cap alphabetic) {
+    .desc {
+      text-box: trim-start cap alphabetic;
+      padding-top: 0.375rem;
+    }
+  }
+
+  @supports not (text-box: trim-start cap alphabetic) {
+    .desc {
+      position: relative;
+      top: calc(0.375rem - (1lh - 1cap) / 2);
+    }
   }
 }
 

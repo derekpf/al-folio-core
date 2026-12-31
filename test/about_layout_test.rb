@@ -109,9 +109,9 @@ class AboutLayoutTest < Minitest::Test
     blog_styles = ROOT.join("_sass/_blog.scss").read
 
     assert_includes blog_styles, "body:not(.non-home-page)"
-    assert_includes blog_styles, ".post-title .font-weight-bold"
-    assert_includes blog_styles, "font-weight: 400;"
-    assert_includes blog_styles, ".desc {\n    font-weight: 300;\n    font-size: 1.2rem;\n  }"
+    assert_includes blog_styles, ".post-title,\n  .post-title .font-weight-bold {\n    font-weight: 300;\n  }"
+    assert_includes blog_styles, "  .post-title {\n    margin-bottom: 1.25rem;\n  }"
+    assert_includes blog_styles, ".desc {\n    font-weight: 500;\n    font-size: 1.2rem;\n  }"
   end
 
   def test_about_section_headings_use_the_section_link_color_animation
@@ -132,6 +132,11 @@ class AboutLayoutTest < Minitest::Test
   def test_right_profile_lines_up_with_the_subtitle
     styles = ROOT.join("_sass/_components.scss").read
 
-    assert_match(/\.profile\.float-right\s*\{\s*margin-left:\s*30px;\s*(?:\/\/[^\n]*\n\s*)?margin-top:\s*0\.375rem;/, styles)
+    assert_match(/\.profile\.float-right\s*\{\s*margin-left:\s*60px;\s*(?:\/\/[^\n]*\n\s*)?margin-top:\s*0\.375rem;/, styles)
+
+    # the subtitle's letters are held at that same height, whatever their font and size
+    blog_styles = ROOT.join("_sass/_blog.scss").read
+    assert_includes blog_styles, "text-box: trim-start cap alphabetic;\n      padding-top: 0.375rem;"
+    assert_includes blog_styles, "top: calc(0.375rem - (1lh - 1cap) / 2);"
   end
 end
