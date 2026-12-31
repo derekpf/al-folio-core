@@ -134,6 +134,15 @@ class AboutLayoutTest < Minitest::Test
     assert_includes layout, '<a href="{{ \'/experience/\' | relative_url }}" style="color: inherit"><strong>previous role</strong></a>'
   end
 
+  def test_skill_tags_have_one_size_on_every_screen
+    styles = ROOT.join("_sass/_navbar.scss").read
+
+    assert_equal 1, styles.scan(/--tag-font:/).size
+    assert_equal 1, styles.scan(/--tag-padding-y:/).size
+    phone = styles[/^    \.hero-skill \{(.*?)\}/m, 1]
+    refute_match(/font-size|padding/, phone)
+  end
+
   def test_hero_drawing_is_placed_beside_the_skill_tags
     styles = ROOT.join("_sass/_navbar.scss").read
     script = ROOT.join("assets/js/hand-cube.js").read
@@ -147,10 +156,12 @@ class AboutLayoutTest < Minitest::Test
     assert_includes script, "resized.observe(canvas);"
     assert_includes script, "resized.observe(skills);"
     # it starts at the page's left edge, and is as tall as two rows and half the space under the last one,
-    # or on phones as the three under the menu button's row, if there is enough width beside the tags
-    assert_match(/^\.hero-skills \{.*?--cube-first-row: 1;[^\n]*\n\s*--cube-rows: 2;/m, styles)
-    assert_match(/^  \.hero-skills \{\s*--tag-font: min\(0\.65rem, 2\.68vw\);.*?--tag-rows: 4;\s*--cube-first-row: 2;\s*--cube-rows: 3;/m, styles)
-    # there the tags wrap around the menu button
+    # or under these two on phones, if there is enough width beside the tags
+    assert_match(/^\.about-hero-inner \{.*?--cube-first-row: 1;[^\n]*\n\s*--cube-rows: 2;/m, styles)
+    assert_match(/^  \.about-hero-inner \{\s*--tag-rows: 5;\s*--cube-first-row: 2;/, styles)
+    assert_includes script, "bottom = (last.bottom + under.top) / 2;"
+    # there the tags wrap around the drawing and the menu button
+    assert_match(/&::before \{\s*content: "";\s*float: left;\s*width: clamp\(/, styles)
     assert_match(/&::before \{\s*content: "";\s*float: right;\s*width: calc\(#\{\$menu-icon-width\} \+ 1rem\);\s*height: var\(--tag-height\);/, styles)
     # and the hint over the drawing stays under the site's name
     assert_includes script, "const top = Math.max(rows[first].top, nameBaseline() + 2 * NAME_GAP + (hint?.offsetHeight ?? 0));"

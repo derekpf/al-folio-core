@@ -430,7 +430,8 @@ $menu-corner: 0.25rem;
 
 $about-hero-height: 216px; // the navbar and three rows of skill tags
 $about-hero-height-lg: 172px; // and two rows
-$about-hero-height-sm: 180px; // three rows of small ones, under the one beside the menu button
+$about-hero-height-sm: 246px; // and, on phones, five rows, the first of them beside the menu button
+$tag-row: 45px; // of skill tags, with the gap under it
 $hero-cube-width: 121px; // of the drawing beside the tags
 $hero-raise: 0.3s; // how long the band takes to go up
 
@@ -505,6 +506,16 @@ body.has-about-hero {
 .about-hero-inner {
   position: relative;
   height: calc(var(--about-hero-height) - 1px); // all of the band's, up or down, without its border
+
+  // for the skill tags and the drawing beside them
+  --tag-font: 0.78rem;
+  --tag-padding-y: 0.2rem;
+  --tag-gap-x: 0.55rem;
+  --tag-gap-y: 1.1rem;
+  --tag-rows: 3; // at most
+  --tag-height: calc(1.5 * var(--tag-font) + 2 * var(--tag-padding-y) + 2px);
+  --cube-first-row: 1; // the drawing starts level with this one of them (see fitCamera in the script)
+  --cube-rows: 2; // and is as tall as this many
 }
 
 .hand-cube-canvas {
@@ -565,16 +576,9 @@ body.has-about-hero {
 // Skill tags in level rows under the section links, in the same pill style as the hint.
 // The box ends at the page's content edge, like the nav icons and the profile picture, and the rows
 // are flush to that edge. It is just wide enough for the tags to make three rows, or two on large
-// screens and four on phones (below), so update it if they change. Where there is less room beside
-// the drawing, the tags that would be in one more row are left out.
+// screens, so update it if they change. Where there is less room beside the drawing, the tags that
+// would be in one more row are left out. (Phones have rows of their own, below.)
 .hero-skills {
-  --tag-font: 0.78rem;
-  --tag-padding-y: 0.2rem;
-  --tag-gap-y: 1.1rem;
-  --tag-rows: 3; // at most
-  --tag-height: calc(1.5 * var(--tag-font) + 2 * var(--tag-padding-y) + 2px);
-  --cube-first-row: 1; // the drawing starts level with this one of them (see fitCamera in the script)
-  --cube-rows: 2; // and is as tall as this many
   position: absolute;
   top: 4.45rem;
   right: $page-inset;
@@ -588,7 +592,7 @@ body.has-about-hero {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--tag-gap-y) 0.55rem;
+  gap: var(--tag-gap-y) var(--tag-gap-x);
   pointer-events: none;
 }
 
@@ -641,23 +645,34 @@ body.has-about-hero {
     width: calc(100% - #{$page-inset - 12px});
   }
 
-  // Four rows of tags the size of the hint, wrapped around the menu button: the first is beside it, level
-  // with its icon. (So they are inline, around a float, and not in a flexbox.) The drawing is beside the
-  // other three. Narrower phones have smaller tags, for the same number of them in a row.
-  .hero-skills {
-    --tag-font: min(0.65rem, 2.68vw);
-    --tag-padding-y: 0.1rem;
-    --tag-gap-x: calc(0.3 * var(--tag-font));
-    --tag-rows: 4;
+  // The tags fill the page's width in rows that wrap around the menu button, level with the first of
+  // them, and around the drawing, beside the next two. So they are inline, around floats, and not in a
+  // flexbox. The number of rows is what the tags need, so update it (here and below) if they change.
+  .about-hero-inner {
+    --tag-rows: 5;
     --cube-first-row: 2;
-    --cube-rows: 3;
-    top: calc(1.625rem - var(--tag-height) / 2);
-    width: calc(min(15.75rem, 66.5vw) + var(--tag-gap-x));
+    padding-top: calc(1.625rem - var(--tag-height) / 2);
+
+    // the room of the drawing, and of the site's name over it
+    &::before {
+      content: "";
+      float: left;
+      width: clamp(96px, 26.5vw, 109px);
+      height: calc((var(--cube-first-row) + var(--cube-rows) - 1) * (var(--tag-height) + var(--tag-gap-y)) - var(--tag-gap-y));
+    }
+  }
+
+  .hero-skills {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: auto;
     margin-right: calc(-1 * var(--tag-gap-x));
     display: block;
     font-size: 0; // no spaces between the tags but their margins
     text-align: right;
 
+    // the room of the menu button
     &::before {
       content: "";
       float: right;
@@ -669,21 +684,28 @@ body.has-about-hero {
       display: inline-block;
       vertical-align: top;
       margin: 0 var(--tag-gap-x) var(--tag-gap-y) 0;
-      padding: var(--tag-padding-y) 0.46em;
-      font-size: var(--tag-font);
     }
   }
 }
 
-// no room for tags between the site's name and the button
-@media (max-width: 355px) {
-  .hero-skills {
-    --tag-rows: 3;
-    --cube-first-row: 1;
-    top: calc(1.625rem + var(--tag-height) / 2 + var(--tag-gap-y));
-
-    &::before {
-      display: none;
-    }
+@mixin phone-tag-rows($rows) {
+  body.has-about-hero {
+    --about-hero-height: #{$about-hero-height-sm + ($rows - 5) * $tag-row};
   }
+
+  .about-hero-inner {
+    --tag-rows: #{$rows};
+  }
+}
+
+@media (min-width: 500px) and (max-width: 575.98px) {
+  @include phone-tag-rows(4);
+}
+
+@media (max-width: 369.98px) {
+  @include phone-tag-rows(6);
+}
+
+@media (max-width: 355.98px) {
+  @include phone-tag-rows(7);
 }
