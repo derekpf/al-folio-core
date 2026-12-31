@@ -89,4 +89,21 @@ class StyleRuntimeContractTest < Minitest::Test
       assert_includes ROOT.join("_sass/#{sheet}.scss").read, "transition-duration: var(--page-fade-out, 0.2s);"
     end
   end
+
+  def test_nothing_shows_the_page_before_its_theme_and_header
+    head = ROOT.join("_includes/head.liquid").read
+    theme = ROOT.join("assets/js/theme.js").read
+
+    # Firefox shows a page as soon as it has its styles, so the theme is set before them...
+    set_theme = head.index('document.documentElement.setAttribute("data-theme", determineComputedTheme());')
+    refute_nil set_theme
+    assert_operator set_theme, :<, head.index("/assets/css/tailwind.css")
+    # ...no script of ours in the head holds the page up...
+    head.scan(/<script[^>]*src="\{\{ '\/assets[^>]*>/).each { |tag| assert_match(/<script (defer|async) /, tag) }
+    assert_match(/^initTheme\(\);\n\z/, theme)
+    refute_includes head, "initTheme();"
+    refute_includes theme, "let determineComputedTheme"
+    # ...and asking for the fonts, which lays the page out, waits for all of it
+    assert_match(/whenParsed\(function \(\) \{\s*if \(document\.fonts\) document\.fonts\.ready\.then\(resolve\);/, head)
+  end
 end

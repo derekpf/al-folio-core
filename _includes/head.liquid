@@ -14,6 +14,45 @@
   }
 </style>
 
+{% if site.enable_darkmode %}
+  <!--
+    Dark Mode. The theme is chosen here, before there are any styles, and no script in the head holds the
+    page up: Firefox may show a page as soon as it has its styles, and a page that was still waiting for
+    theme.js then flashed in the light theme, without its header.
+  -->
+  <script>
+    // Determine the expected state of the theme toggle, which can be "dark", "light", or
+    // "system". Default is "system".
+    let determineThemeSetting = () => {
+      let themeSetting = localStorage.getItem("theme");
+      if (themeSetting != "dark" && themeSetting != "light" && themeSetting != "system") {
+        themeSetting = "system";
+      }
+      return themeSetting;
+    };
+
+    // Determine the computed theme, which can be "dark" or "light". If the theme setting is
+    // "system", the computed theme is determined based on the user's system preference.
+    let determineComputedTheme = () => {
+      let themeSetting = determineThemeSetting();
+      if (themeSetting == "system") {
+        const userPref = window.matchMedia;
+        if (userPref && userPref("(prefers-color-scheme: dark)").matches) {
+          return "dark";
+        } else {
+          return "light";
+        }
+      } else {
+        return themeSetting;
+      }
+    };
+
+    document.documentElement.setAttribute("data-theme", determineComputedTheme());
+    document.documentElement.setAttribute("data-theme-setting", determineThemeSetting());
+  </script>
+  <script defer src="{{ '/assets/js/theme.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}
+
 <!-- Tailwind-first core styles -->
 <link rel="stylesheet" href="{{ '/assets/css/tailwind.css' | relative_url | bust_file_cache }}">
 
@@ -294,7 +333,13 @@
         });
       });
     });
-    var fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+    // (not asked for any sooner, as that makes Firefox lay out and show the unfinished page)
+    var fonts = new Promise(function (resolve) {
+      whenParsed(function () {
+        if (document.fonts) document.fonts.ready.then(resolve);
+        else resolve();
+      });
+    });
     var hero = new Promise(function (resolve) {
       whenParsed(function () {
         var canvas = document.getElementById("hand-cube-canvas");
@@ -308,8 +353,6 @@
 </script>
 
 {% if site.enable_darkmode %}
-  <!-- Dark Mode -->
-  <script src="{{ '/assets/js/theme.js' | relative_url | bust_file_cache }}"></script>
   <link
     defer
     rel="stylesheet"
@@ -317,9 +360,6 @@
     media="none"
     id="highlight_theme_dark"
   >
-  <script>
-    initTheme();
-  </script>
 {% endif %}
 
 {% if page.map %}
