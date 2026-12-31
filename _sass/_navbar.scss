@@ -310,6 +310,7 @@ $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
  * header looks the same throughout.
  ******************************************************************************/
 
+$navbar-height: 57px;
 $about-hero-height: 216px; // the navbar and three rows of skill tags
 $about-hero-height-lg: 172px; // and two rows
 $about-hero-height-sm: 210px;
@@ -331,6 +332,32 @@ body.has-about-hero {
   &:has(~ .navbar.is-past-hero) {
     background-color: transparent;
   }
+
+  // While the page's content is hidden (see _layout.scss) the band is drawn up until only the
+  // navbar's height of it shows, as on the other pages. It slides down as the content fades in, and
+  // back up as it fades out. What the page has scrolled has already moved it up that far.
+  overflow: clip;
+  transition: translate 0.4s ease;
+
+  html.page-loading &,
+  html.page-leaving & {
+    translate: 0 min(0px, #{$navbar-height} - 100% + var(--page-scroll, 0px));
+  }
+
+  html.page-leaving & {
+    transition-duration: 0.2s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// What is in the band keeps its place meanwhile, or it would slide over the navbar: it is moved
+// down as far as the band is up (which is 1px taller, with its border).
+html.page-loading .about-hero-inner,
+html.page-leaving .about-hero-inner {
+  translate: 0 max(0px, 100% + 1px - #{$navbar-height} - var(--page-scroll, 0px));
 }
 
 // Attached to the page like that, the band would come away from the bar when the page is pulled

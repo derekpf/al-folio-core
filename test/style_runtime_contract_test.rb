@@ -27,6 +27,29 @@ class StyleRuntimeContractTest < Minitest::Test
     end
   end
 
+  # From page to page only the content fades: hiding <body> would take the header with it.
+  def test_header_stays_while_pages_change
+    layout_scss = ROOT.join("_sass/_layout.scss").read
+    navbar_scss = ROOT.join("_sass/_navbar.scss").read
+    head = ROOT.join("_includes/head.liquid").read
+
+    refute_match(/html\.page-(loading|leaving) body/, layout_scss)
+    assert_match(/^html\.page-loading,\nhtml\.page-leaving \{\n  \[role="main"\],\n  \.about-hero-inner \{\n    opacity: 0;/, layout_scss)
+    assert_includes head, 'root.classList.add(fromHere || again ? "page-loading" : "page-arriving");'
+    assert_includes head, '<link rel="expect" href="#navbar" blocking="render">'
+    # the about page's taller band is drawn up to the height of the navbar, and its content stays in place
+    assert_includes navbar_scss, "translate: 0 min(0px, \#{$navbar-height} - 100% + var(--page-scroll, 0px));"
+    assert_includes navbar_scss, "translate: 0 max(0px, 100% + 1px - \#{$navbar-height} - var(--page-scroll, 0px));"
+  end
+
+  # The back and forward buttons skip the fade-out, so the browser blends those pages.
+  def test_pages_blend_without_a_link
+    layout_scss = ROOT.join("_sass/_layout.scss").read
+
+    assert_match(/prefers-reduced-motion: no-preference\) \{\n  @view-transition \{\n    navigation: auto;/, layout_scss)
+    assert_match(/^html\.page-restored \{[^}]*transition: none;/m, layout_scss)
+  end
+
   def test_tailwind_entry_contract
     tailwind_app_css = ROOT.join("assets/tailwind/app.css").read
 

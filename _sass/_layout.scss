@@ -89,30 +89,71 @@ html.transition::before {
   }
 }
 
-// Page reveal and leave (see head.liquid): the page stays hidden while `page-loading` is on,
-// then everything fades in together... Pieces with their own fade (the hand-cube drawing and its
-// hint) skip it while hidden, so they are already shown when the page fades in.
-html.page-loading body {
-  opacity: 0;
+// Page reveal and leave (see head.liquid). From one page of the site to the next, the header and
+// the footer stay where they are and only what is between them fades: the content, and what the
+// about page has in its header. It stays hidden while `page-loading` is on, then fades in together...
+[role="main"],
+.about-hero-inner {
+  transition:
+    opacity 0.4s ease,
+    translate 0.4s ease;
+}
+
+html.page-loading,
+html.page-leaving {
+  [role="main"],
+  .about-hero-inner {
+    opacity: 0;
+  }
 }
 
 // ...and fades out (faster) before a link to another page on the site is followed
-html.page-leaving body {
-  opacity: 0;
-  transition-duration: 0.2s;
+html.page-leaving {
+  [role="main"],
+  .about-hero-inner {
+    transition-duration: 0.2s;
+  }
 }
 
-html.page-loading .hand-cube-canvas,
-html.page-loading .hand-cube-hint {
-  transition: none;
-}
-
+// For a visitor who comes from elsewhere, everything fades in, the header too
 body {
   transition: opacity 0.4s ease;
 }
 
+html.page-arriving body {
+  opacity: 0;
+}
+
+// Pieces with their own fade (the hand-cube drawing and its hint) skip it while hidden, so they are
+// already shown when the page fades in
+html.page-loading,
+html.page-arriving {
+  .hand-cube-canvas,
+  .hand-cube-hint {
+    transition: none;
+  }
+}
+
+// Pages change without a link of ours too, as with the back button, and then nothing has faded the
+// old one out. The browser blends one page into the next instead, where it can.
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+html.page-restored {
+  [role="main"],
+  .about-hero,
+  .about-hero-inner {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  body {
+  body,
+  [role="main"],
+  .about-hero-inner {
     transition: none;
   }
 }

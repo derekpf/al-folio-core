@@ -128,20 +128,32 @@
 <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 
 <!--
-  Page reveal: keep the page hidden until the images, videos and frames on the first screen, the fonts
-  and the about page's hand-cube drawing are ready, then fade everything in at once. Content
+  Page reveal: keep the content hidden until the images, videos and frames on the first screen, the fonts
+  and the about page's hand-cube drawing are ready, then fade it in at once. Content
   further down keeps loading in the background. Gives up waiting after 2.5 s so a slow image
   never hides the page; without JavaScript the page shows immediately.
+  The header stays in view from one page of the site to the next (`page-loading`). It is hidden along
+  with the content only for a visitor who comes from elsewhere (`page-arriving`).
 -->
+<link rel="expect" href="#navbar" blocking="render"><!-- the first frame has the whole header -->
 <script>
   (function () {
     var root = document.documentElement;
-    root.classList.add("page-loading");
+    var fromHere = document.referrer.indexOf(window.location.origin + "/") === 0;
+    var entry = window.performance && performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+    var again = !!entry && entry.type !== "navigate"; // reloaded, or reached with the back/forward buttons
+    root.classList.add(fromHere || again ? "page-loading" : "page-arriving");
+    // how far the page has scrolled, for the about page's band to meet the navbar (see _navbar.scss)
+    var markScroll = function () {
+      root.style.setProperty("--page-scroll", window.scrollY + "px");
+    };
+    window.addEventListener("scroll", markScroll, { passive: true });
     var done = false;
     var reveal = function () {
       if (done) return;
       done = true;
-      root.classList.remove("page-loading");
+      window.removeEventListener("scroll", markScroll);
+      root.classList.remove("page-loading", "page-arriving");
     };
     // The time limit starts at the first frame and reveals through two more frames, so the
     // hidden page is always drawn first and the fade runs even if the first frame is late.
@@ -153,7 +165,7 @@
     requestAnimationFrame(function () {
       setTimeout(revealSoon, 2500);
     });
-    // Page leave: before following a link to another page on this site, fade this page out,
+    // Page leave: before following a link to another page on this site, fade this page's content out,
     // so nothing is seen while it tears down (the PDF viewer turns black as it unloads, for one).
     var leaving = false;
     var leave = function (href) {
@@ -164,6 +176,7 @@
         return;
       }
       leaving = true;
+      markScroll();
       root.classList.add("page-leaving");
       var go = function () {
         window.location.href = url.href;
@@ -182,12 +195,19 @@
       event.preventDefault();
       leave(url.href);
     });
-    // a page brought back by the back/forward buttons shows at once, without either fade
+    // A page brought back as it was by the back/forward buttons shows at once, without either fade.
+    // (Browsers with view transitions blend the two pages: see _layout.scss.)
     window.addEventListener("pageshow", function (event) {
       if (!event.persisted) return;
       leaving = false;
+      root.classList.add("page-restored");
       root.classList.remove("page-leaving");
       reveal();
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          root.classList.remove("page-restored");
+        });
+      });
     });
     var whenParsed = function (fn) {
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn, { once: true });
