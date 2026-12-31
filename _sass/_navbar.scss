@@ -254,7 +254,7 @@ $menu-gap: 5px; // around the phone menu, to the edges of the window
     gap: 1rem;
     margin-left: 0;
     margin-right: 0;
-    padding: 0.5rem 0;
+    padding: 0.5rem 0 calc(0.5rem - 2px); // in the phone menu: as much space under the icons as over the x
     font-size: 1.2rem;
     line-height: 1;
 

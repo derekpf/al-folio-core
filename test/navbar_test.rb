@@ -18,7 +18,7 @@ class NavbarTest < Minitest::Test
 
     assert_includes styles, ".navbar-social-links {"
     assert_includes styles, "gap: 1rem;"
-    assert_includes styles, "padding: 0.5rem 0;"
+    assert_includes styles, "padding: 0.5rem 0 calc(0.5rem - 2px);"
     assert_includes styles, "margin-left: 0;"
     assert_includes styles, "margin-right: 0;"
     assert_includes styles, "margin-left: 0.5rem;"
