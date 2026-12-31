@@ -13,4 +13,12 @@ class PageTitleTest < Minitest::Test
     assert_includes distill_layout, '<h1 class="post-title">{{ page.title }}</h1>'
     assert_includes styles, "body.non-home-page .post-title {\n  font-weight: 400;\n  text-transform: capitalize;\n}"
   end
+
+  def test_tab_shows_the_site_and_the_page_with_a_dot_between
+    metadata = ROOT.join("_includes/metadata.liquid").read
+
+    assert_includes metadata, "<title>{{ title | strip }}{% if tab_title != '' %} · {{ tab_title }}{% endif %}</title>"
+    # the home page only has the name
+    assert_includes metadata, "{% if page.url != '/' and page.title != 'blank' %}"
+  end
 end
