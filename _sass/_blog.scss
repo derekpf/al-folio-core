@@ -89,9 +89,16 @@ body.non-home-page .post-title {
     list-style: none;
   }
 
-  // twice the usual space between a figure's caption and the text that follows
+  // As much space between a caption and the text that follows as between the text and the figure over it
+  // (a figure's row and column have an `mt-3` each). The lines of text have some space of their own at
+  // both ends of the gap under a caption, but only at one end of the gap over a figure.
   .caption {
-    margin-bottom: 3rem;
+    margin-bottom: calc(2rem - 0.3rem);
+
+    // another row of figures brings its own
+    &:has(+ .row) {
+      margin-bottom: 0;
+    }
   }
 
   .project-footer {

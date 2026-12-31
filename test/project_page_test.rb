@@ -25,10 +25,10 @@ class ProjectPageTest < Minitest::Test
     assert_match(/\.project-footer \{\s*border-top: 1px solid var\(--global-divider-color\);/, styles)
   end
 
-  def test_project_captions_get_double_space_below
+  def test_project_captions_get_the_space_of_a_figure_below
     styles = ROOT.join("_sass/_blog.scss").read
 
-    assert_match(/\.project-page \{.*?\.caption \{\s*margin-bottom: 3rem;/m, styles)
+    assert_match(/\.project-page \{.*?\.caption \{\s*margin-bottom: calc\(2rem - 0\.3rem\);\s*[^}]*&:has\(\+ \.row\) \{\s*margin-bottom: 0;/m, styles)
     refute_includes styles, "article .row:has(figure)"
   end
 
