@@ -53,6 +53,16 @@
   <script defer src="{{ '/assets/js/theme.js' | relative_url | bust_file_cache }}"></script>
 {% endif %}
 
+<!--
+  Safari shows a new page before its font has come, even from the cache, and the text of the header and the
+  footer changed size a moment later. So there a script brings the font. (Only Safari has the property.)
+-->
+<script>
+  if (window.CSS && CSS.supports("hanging-punctuation", "first")) {
+    document.write('<script src="{{ '/assets/js/safari-font.js' | relative_url | bust_file_cache }}"><\/script>');
+  }
+</script>
+
 <!-- Tailwind-first core styles -->
 <link rel="stylesheet" href="{{ '/assets/css/tailwind.css' | relative_url | bust_file_cache }}">
 
@@ -174,7 +184,7 @@
   The header stays in view from one page of the site to the next (`page-loading`). It is hidden along
   with the content only for a visitor who comes from elsewhere (`page-arriving`).
 -->
-<link rel="expect" href="#navbar" blocking="render"><!-- the first frame has the whole header -->
+<link rel="expect" href="#footer" blocking="render"><!-- the first frame has the whole header and the footer -->
 <script>
   (function () {
     var root = document.documentElement;

@@ -4,6 +4,10 @@
 
 @use "variables" as v;
 
+body {
+  font-family: "Roboto Latin", Roboto, sans-serif; // the first is only there in Safari (see safari-font.js)
+}
+
 p,
 h1,
 h2,

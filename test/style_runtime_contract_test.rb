@@ -27,6 +27,19 @@ class StyleRuntimeContractTest < Minitest::Test
     end
   end
 
+  # It shows a page before a font from elsewhere has come, even from the cache, and the text of the header
+  # and the footer changed size a moment later.
+  def test_safari_has_the_font_before_its_first_frame
+    head = ROOT.join("_includes/head.liquid").read
+    font = ROOT.join("assets/js/safari-font.js").read
+
+    assert_match(/if \(window\.CSS && CSS\.supports\("hanging-punctuation", "first"\)\) \{\s*document\.write\('<script src="[^>]*safari-font\.js/, head)
+    assert_operator head.index("safari-font.js"), :<, head.index("/assets/css/tailwind.css")
+    assert_includes font, 'document.fonts.add(new FontFace("Roboto Latin", font, { weight: "300 700" }));'
+    assert_includes font, "SIL Open Font License"
+    assert_includes ROOT.join("_sass/_typography.scss").read, 'font-family: "Roboto Latin", Roboto, sans-serif;'
+  end
+
   # From page to page only the content fades: hiding <body> would take the header with it.
   def test_header_stays_while_pages_change
     layout_scss = ROOT.join("_sass/_layout.scss").read
@@ -36,7 +49,7 @@ class StyleRuntimeContractTest < Minitest::Test
     refute_match(/html\.page-(loading|leaving) body/, layout_scss)
     assert_match(/^html\.page-loading,\nhtml\.page-leaving \{\n  \[role="main"\],\n  \.about-hero-inner \{\n    opacity: 0;/, layout_scss)
     assert_includes head, 'root.classList.add(fromHere || again ? "page-loading" : "page-arriving");'
-    assert_includes head, '<link rel="expect" href="#navbar" blocking="render">'
+    assert_includes head, '<link rel="expect" href="#footer" blocking="render">'
     # the about page's taller band is drawn up to the height of the navbar, and its content stays in place
     # (it gets shorter, as Firefox blurs its toolbar into a band that goes past the top of the page)
     assert_match(/html\.page-loading &,\n  html\.page-leaving & \{\s*height: \$navbar-height;/, navbar_scss)
@@ -99,8 +112,10 @@ class StyleRuntimeContractTest < Minitest::Test
     set_theme = head.index('document.documentElement.setAttribute("data-theme", determineComputedTheme());')
     refute_nil set_theme
     assert_operator set_theme, :<, head.index("/assets/css/tailwind.css")
-    # ...no script of ours in the head holds the page up...
-    head.scan(/<script[^>]*src="\{\{ '\/assets[^>]*>/).each { |tag| assert_match(/<script (defer|async) /, tag) }
+    # ...no script of ours in the head holds the page up, but the one that has Safari's font...
+    head.scan(/<script[^>]*src="\{\{ '\/assets[^>]*>/).each do |tag|
+      assert_match(/<script (defer|async) /, tag) unless tag.include?("safari-font.js")
+    end
     assert_match(/^initTheme\(\);\n\z/, theme)
     refute_includes head, "initTheme();"
     refute_includes theme, "let determineComputedTheme"
