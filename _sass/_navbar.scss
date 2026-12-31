@@ -9,7 +9,11 @@
 $header-bg: color-mix(in srgb, var(--global-bg-color) 50%, transparent);
 
 $page-inset: 15px; // of the page's content, from the edges of its container
-$menu-gap: 5px; // around the phone menu, to the edges of the window
+$navbar-height: 57px;
+$menu-icon-width: 22px; // of the button that opens the phone menu
+$menu-icon-middle: 26px; // from the top of the window
+$menu-row: 2.5rem; // the height of a link in it
+$menu-corner: 0.25rem;
 
 @mixin frosted {
   background-color: $header-bg;
@@ -43,9 +47,65 @@ $menu-gap: 5px; // around the phone menu, to the edges of the window
   }
 }
 
-// On phones the links are in a menu at the top right, as wide as they are, with the button that opens it
-// in its first row. It comes down like a curtain: its bottom edge moves, and the links stay where they are.
+// How far the phone menu is down, from 0 to 1. (Registered, so that it can have a transition.)
+@property --menu-drop {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+// On phones the links are in a menu that is part of the header: its first link is in the bar, beside the
+// button, and the bar gets longer under it for the others, at the right and as wide as they are. It comes
+// down like a curtain: the line under the bar moves, and the links stay where they are.
 @media (max-width: 575.98px) {
+  // `menu-down` while it is open, and `menu-drawn` until it is all the way up again (see nav-toggle.js,
+  // which also measures it)
+  header.menu-drawn {
+    // it goes up faster, to be gone when a link in it brings the next page
+    transition: --menu-drop 0.2s ease;
+
+    &.menu-down {
+      --menu-drop: 1;
+      transition-duration: 0.3s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &.menu-down {
+        transition: none;
+      }
+    }
+  }
+
+  // One layer is the background of the bar and the menu, or there would be a seam where the blur of one
+  // ends and the other's begins. The mask leaves the bar, the menu and its round corner. (They overlap.)
+  header.menu-drawn .navbar::before {
+    display: block;
+    bottom: calc(-1px - var(--menu-drop) * var(--menu-height));
+    border-bottom: 0;
+    $mask:
+      linear-gradient(#000 0 0) 0 0 / 100% $navbar-height no-repeat,
+      linear-gradient(#000 0 0) 100% 0 / var(--menu-width) max(#{$navbar-height}, 100% - #{$menu-corner}) no-repeat,
+      linear-gradient(#000 0 0) 100% 100% / calc(var(--menu-width) - #{$menu-corner}) $navbar-height no-repeat,
+      radial-gradient(circle at 100% 0, #000 calc(#{$menu-corner} - 0.5px), transparent $menu-corner) calc(100% - var(--menu-width) + #{$menu-corner}) 100% / #{$menu-corner} #{$menu-corner} no-repeat;
+    -webkit-mask: $mask;
+    mask: $mask;
+  }
+
+  // that layer takes the place of the about page's band, which is up by then
+  header.menu-drawn .about-hero {
+    visibility: hidden;
+  }
+
+  // the line would run through where the bar becomes the menu
+  header.menu-drawn progress {
+    opacity: 0;
+  }
+
+  header.menu-drawn .navbar .navbar-collapse-main {
+    visibility: visible;
+  }
+
   .navbar {
     // in line with the page's content
     padding-left: $page-inset;
@@ -54,48 +114,44 @@ $menu-gap: 5px; // around the phone menu, to the edges of the window
     .navbar-toggler-main {
       margin-left: auto;
       margin-right: -0.75rem; // the icon ends at the edge, not the space around it
-      position: relative;
-      z-index: 1; // over the menu
     }
 
+    // The part under the bar. Its lower edge starts out as the line under the bar.
     .navbar-collapse-main {
       position: absolute;
-      top: $menu-gap;
-      right: $menu-gap;
+      top: $navbar-height - 1px;
+      right: 0;
       width: auto;
-      display: grid;
-      grid-template-rows: 0fr;
-      align-items: stretch;
-      overflow: clip;
+      height: calc(1px + var(--menu-drop) * var(--menu-height, 0px));
+      display: block;
       visibility: hidden;
-      border: 1px solid var(--global-divider-color);
-      border-radius: 0.25rem;
-      @include frosted;
-      // it goes up faster, to be gone when a link in it brings the next page
-      transition:
-        grid-template-rows 0.2s ease,
-        visibility 0.2s;
+      border: 0 solid var(--global-divider-color);
+      border-width: 0 0 1px 1px;
+      border-bottom-left-radius: $menu-corner;
+      clip-path: inset((-$navbar-height) 0 0 -100vw); // only what is past its lower edge
 
-      &.show {
-        grid-template-rows: 1fr;
-        visibility: visible;
-        transition-duration: 0.3s;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        transition: none;
+      // the rest of the line under the bar
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: calc(100% + 1px);
+        width: 100vw;
+        height: 1px;
+        background-color: var(--global-divider-color);
       }
     }
 
     .navbar-menu-list {
-      min-height: 0;
-      padding: 0 ($page-inset - $menu-gap - 1px); // the links end in line with the button and the page
+      margin-top: calc(#{$menu-icon-middle - $navbar-height + 1px} + #{$menu-row} / 2); // on from the first link
+      padding: 0 $page-inset; // the links end in line with the button and the page
 
-      // the button's row, as tall as the links'
-      &::before {
-        content: "";
-        flex: none;
-        height: 2.5rem;
+      // in the bar, beside the button
+      > :first-child {
+        position: absolute;
+        top: calc(#{$menu-icon-middle - $navbar-height + 1px} - #{$menu-row} / 2);
+        right: calc(#{$page-inset + $menu-icon-width} + 0.75rem);
+        opacity: var(--menu-drop);
       }
     }
 
@@ -295,7 +351,7 @@ $menu-gap: 5px; // around the phone menu, to the edges of the window
 .navbar-toggler {
   .icon-bar {
     display: block;
-    width: 22px;
+    width: $menu-icon-width;
     height: 2px;
     background-color: var(--global-text-color);
     border-radius: 1px;
@@ -370,12 +426,10 @@ $menu-gap: 5px; // around the phone menu, to the edges of the window
  * comes down again at the top of the page.
  ******************************************************************************/
 
-$navbar-height: 57px;
 $about-hero-height: 216px; // the navbar and three rows of skill tags
 $about-hero-height-lg: 172px; // and two rows
-$about-hero-height-sm: 207px; // and four rows of small ones
+$about-hero-height-sm: 180px; // three rows of small ones, under the one beside the menu button
 $hero-cube-width: 121px; // of the drawing beside the tags
-$hero-cube-width-sm: 72px; // the least it has on phones
 $hero-raise: 0.3s; // how long the band takes to go up
 
 body.has-about-hero {
@@ -516,13 +570,15 @@ body.has-about-hero {
   --tag-padding-y: 0.2rem;
   --tag-gap-y: 1.1rem;
   --tag-rows: 3; // at most
-  --cube-rows: 2; // how many of them the drawing is as tall as (see fitCamera in the script)
+  --tag-height: calc(1.5 * var(--tag-font) + 2 * var(--tag-padding-y) + 2px);
+  --cube-first-row: 1; // the drawing starts level with this one of them (see fitCamera in the script)
+  --cube-rows: 2; // and is as tall as this many
   position: absolute;
   top: 4.45rem;
   right: $page-inset;
   width: min(29rem, 100% - 2 * #{$page-inset} - #{$hero-cube-width} - 0.75rem);
   // (and a little over, but less than a gap)
-  max-height: calc(var(--tag-rows) * (1.5 * var(--tag-font) + 2 * var(--tag-padding-y) + 2px + var(--tag-gap-y)) - var(--tag-gap-y) + 0.2rem);
+  max-height: calc(var(--tag-rows) * (var(--tag-height) + var(--tag-gap-y)) - var(--tag-gap-y) + 0.2rem);
   overflow: clip;
   margin: 0;
   padding: 0;
@@ -570,7 +626,7 @@ body.has-about-hero {
   }
 
   .hero-skills {
-    width: 42.5rem;
+    width: 43rem;
   }
 }
 
@@ -583,20 +639,49 @@ body.has-about-hero {
     width: calc(100% - #{$page-inset - 12px});
   }
 
-  // Four rows of tags the size of the hint. The drawing has the rest of the width, and is as tall as
-  // the rows if there is enough of it.
+  // Four rows of tags the size of the hint, wrapped around the menu button: the first is beside it, level
+  // with its icon. (So they are inline, around a float, and not in a flexbox.) The drawing is beside the
+  // other three. Narrower phones have smaller tags, for the same number of them in a row.
   .hero-skills {
-    --tag-font: 0.65rem;
+    --tag-font: min(0.65rem, 2.77vw);
     --tag-padding-y: 0.1rem;
-    --tag-gap-y: 0.5rem;
+    --tag-gap-x: calc(0.3 * var(--tag-font));
     --tag-rows: 4;
-    --cube-rows: 4;
-    width: min(15.75rem, 100% - 2 * #{$page-inset} - #{$hero-cube-width-sm} - 0.6rem);
-    column-gap: 0.25rem;
+    --cube-first-row: 2;
+    --cube-rows: 3;
+    top: calc(1.625rem - var(--tag-height) / 2);
+    width: calc(min(15.75rem, 67.2vw) + var(--tag-gap-x));
+    margin-right: calc(-1 * var(--tag-gap-x));
+    display: block;
+    font-size: 0; // no spaces between the tags but their margins
+    text-align: right;
+
+    &::before {
+      content: "";
+      float: right;
+      width: calc(#{$menu-icon-width} + 0.5rem);
+      height: var(--tag-height);
+    }
 
     .hero-skill {
-      padding: var(--tag-padding-y) 0.35rem;
+      display: inline-block;
+      vertical-align: top;
+      margin: 0 var(--tag-gap-x) var(--tag-gap-y) 0;
+      padding: var(--tag-padding-y) 0.46em;
       font-size: var(--tag-font);
+    }
+  }
+}
+
+// no room for tags between the site's name and the button
+@media (max-width: 345px) {
+  .hero-skills {
+    --tag-rows: 3;
+    --cube-first-row: 1;
+    top: calc(1.625rem + var(--tag-height) / 2 + var(--tag-gap-y));
+
+    &::before {
+      display: none;
     }
   }
 }

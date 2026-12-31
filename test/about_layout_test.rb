@@ -147,9 +147,13 @@ class AboutLayoutTest < Minitest::Test
     assert_includes script, "resized.observe(canvas);"
     assert_includes script, "resized.observe(skills);"
     # it starts at the page's left edge, and is as tall as two rows and half the space under the last one,
-    # or on phones as all four, if there is enough width beside the tags
-    assert_match(/^\.hero-skills \{.*?--cube-rows: 2;/m, styles)
-    assert_match(/^  \.hero-skills \{\s*--tag-font: 0\.65rem;.*?--tag-rows: 4;\s*--cube-rows: 4;/m, styles)
+    # or on phones as the three under the menu button's row, if there is enough width beside the tags
+    assert_match(/^\.hero-skills \{.*?--cube-first-row: 1;[^\n]*\n\s*--cube-rows: 2;/m, styles)
+    assert_match(/^  \.hero-skills \{\s*--tag-font: min\(0\.65rem, 2\.77vw\);.*?--tag-rows: 4;\s*--cube-first-row: 2;\s*--cube-rows: 3;/m, styles)
+    # there the tags wrap around the menu button
+    assert_match(/&::before \{\s*content: "";\s*float: right;\s*width: calc\(#\{\$menu-icon-width\} \+ 0\.5rem\);\s*height: var\(--tag-height\);/, styles)
+    # and the hint over the drawing stays under the site's name
+    assert_includes script, "const top = Math.max(rows[first].top, nameBaseline() + 2 * NAME_GAP + (hint?.offsetHeight ?? 0));"
     assert_includes script, "let bottom = last.bottom + (hgt - rows.at(-1).bottom) / 2;"
     assert_includes script, "perPx = (body.right - body.left) / room;"
     assert_includes script, "from = { x: body.left, y: body.bottom };"

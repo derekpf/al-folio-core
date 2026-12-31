@@ -30,21 +30,24 @@ class NavbarTest < Minitest::Test
     refute_includes styles, "transform: translateY(4px);"
   end
 
-  def test_phone_menu_comes_down_around_its_button_like_a_curtain
+  def test_phone_menu_comes_down_out_of_the_header_like_a_curtain
     styles = ROOT.join("_sass/_navbar.scss").read
     header = ROOT.join("_includes/header.liquid").read
     script = ROOT.join("assets/js/nav-toggle.js").read
     menu = styles[/\.navbar-collapse-main \{\n      position: absolute;.*?\n    \}\n/m]
 
     refute_nil menu
-    assert_match(/top: \$menu-gap;\s*right: \$menu-gap;\s*width: auto;/, menu)
-    assert_includes menu, "border-radius: 0.25rem;"
-    # the button is over the menu's first row
-    assert_match(/\.navbar-toggler-main \{[^}]*position: relative;\s*z-index: 1;/, styles)
-    # (not padding, which the closed menu would keep)
-    assert_match(/\.navbar-menu-list \{\s*min-height: 0;\s*padding: 0 [^}]*&::before \{[^}]*height: 2\.5rem;/, styles)
-    assert_includes menu, "@include frosted;"
-    assert_match(/grid-template-rows: 0fr;.*&\.show \{\s*grid-template-rows: 1fr;/m, menu)
+    # part of the header: at the window's edge, from the line under the bar, which is its lower edge
+    assert_match(/top: \$navbar-height - 1px;\s*right: 0;\s*width: auto;\s*height: calc\(1px \+ var\(--menu-drop\) \* var\(--menu-height, 0px\)\);/, menu)
+    # one layer behind the bar and the menu, for one blur
+    refute_includes menu, "frosted"
+    assert_match(/^  header\.menu-drawn \.navbar::before \{\s*display: block;\s*bottom: calc\(-1px - var\(--menu-drop\) \* var\(--menu-height\)\);.*?-webkit-mask: \$mask;\s*mask: \$mask;/m, styles)
+    assert_match(/@property --menu-drop \{\s*syntax: "<number>";\s*inherits: true;/, styles)
+    # the first link is in the bar, beside the button
+    assert_match(/> :first-child \{\s*position: absolute;\s*top: calc\(#\{\$menu-icon-middle - \$navbar-height \+ 1px\} - #\{\$menu-row\} \/ 2\);/, styles)
+    # the about page's band goes up before the menu comes down, and comes back after it
+    assert_match(/setMenu\(true\);\s*drawBand\(\);\s*if \(aboutBand\) await settled\(aboutBand\);.*?classList\.add\("menu-drawn", "menu-down"\);/m, script)
+    assert_match(/await settled\(header\);\s*if \(menuOpen\) return;\s*header\.classList\.remove\("menu-drawn"\);\s*drawBand\(\);/, script)
     # `.collapse` would take the closed menu away at once
     refute_includes header, 'class="collapse '
     # closed by its links, and where the links are in the bar
@@ -63,7 +66,7 @@ class NavbarTest < Minitest::Test
     assert_match(/&\.is-raised,\n  html\.page-loading &,\n  html\.page-leaving & \{\s*height: \$navbar-height;/, band)
     assert_match(/^\.navbar\.navbar-over-hero \{.*?&::before \{\s*display: none;/m, styles)
     # raised by a script that does not depend on the drawing's, which loads three.js
-    assert_includes script, 'aboutBand.classList.toggle("is-raised", window.scrollY > 0)'
+    assert_includes script, 'classList.toggle("is-raised", menuOpen || window.scrollY > 0)'
     refute_includes styles, "animation-timeline"
   end
 
