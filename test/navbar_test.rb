@@ -45,6 +45,10 @@ class NavbarTest < Minitest::Test
     assert_match(/@property --menu-drop \{\s*syntax: "<number>";\s*inherits: true;/, styles)
     # the first link is in the bar, beside the button
     assert_match(/> :first-child \{\s*position: absolute;\s*top: calc\(#\{\$menu-icon-middle - \$navbar-height \+ 1px\} - #\{\$menu-row\} \/ 2\);/, styles)
+    # and the links are in line at the left, that one too
+    links = styles[/^    \.navbar-menu-list \{\n.*?^    \}\n/m]
+    assert_includes links, "\n      text-align: left;"
+    assert_match(/> :first-child \{.*?\n        left: \$page-inset;/m, links)
     # the about page's band goes up before the menu comes down, and comes back after it
     assert_match(/setMenu\(true\);\s*drawBand\(\);\s*if \(aboutBand\) await settled\(aboutBand\);.*?classList\.add\("menu-drawn", "menu-down"\);/m, script)
     assert_match(/await settled\(header\);\s*if \(menuOpen\) return;\s*header\.classList\.remove\("menu-drawn"\);\s*drawBand\(\);/, script)

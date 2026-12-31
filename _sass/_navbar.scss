@@ -144,12 +144,14 @@ $menu-corner: 0.25rem;
 
     .navbar-menu-list {
       margin-top: calc(#{$menu-icon-middle - $navbar-height + 1px} + #{$menu-row} / 2); // on from the first link
-      padding: 0 $page-inset; // the links end in line with the button and the page
+      padding: 0 $page-inset; // the icons under the links end in line with the button and the page
+      text-align: left;
 
-      // in the bar, beside the button
+      // in the bar, in line with the others, up to the button
       > :first-child {
         position: absolute;
         top: calc(#{$menu-icon-middle - $navbar-height + 1px} - #{$menu-row} / 2);
+        left: $page-inset;
         right: calc(#{$page-inset + $menu-icon-width} + 0.75rem);
         opacity: var(--menu-drop);
       }
@@ -166,13 +168,13 @@ $menu-corner: 0.25rem;
       width: 100%;
       min-width: 100%;
       margin-top: 0;
-      text-align: right;
+      text-align: left;
       box-shadow: none;
     }
 
     .dropdown-item {
       white-space: normal;
-      text-align: right;
+      text-align: left;
     }
   }
 }
@@ -643,14 +645,14 @@ body.has-about-hero {
   // with its icon. (So they are inline, around a float, and not in a flexbox.) The drawing is beside the
   // other three. Narrower phones have smaller tags, for the same number of them in a row.
   .hero-skills {
-    --tag-font: min(0.65rem, 2.77vw);
+    --tag-font: min(0.65rem, 2.68vw);
     --tag-padding-y: 0.1rem;
     --tag-gap-x: calc(0.3 * var(--tag-font));
     --tag-rows: 4;
     --cube-first-row: 2;
     --cube-rows: 3;
     top: calc(1.625rem - var(--tag-height) / 2);
-    width: calc(min(15.75rem, 67.2vw) + var(--tag-gap-x));
+    width: calc(min(15.75rem, 66.5vw) + var(--tag-gap-x));
     margin-right: calc(-1 * var(--tag-gap-x));
     display: block;
     font-size: 0; // no spaces between the tags but their margins
@@ -659,7 +661,7 @@ body.has-about-hero {
     &::before {
       content: "";
       float: right;
-      width: calc(#{$menu-icon-width} + 0.5rem);
+      width: calc(#{$menu-icon-width} + 1rem);
       height: var(--tag-height);
     }
 
@@ -674,7 +676,7 @@ body.has-about-hero {
 }
 
 // no room for tags between the site's name and the button
-@media (max-width: 345px) {
+@media (max-width: 355px) {
   .hero-skills {
     --tag-rows: 3;
     --cube-first-row: 1;
